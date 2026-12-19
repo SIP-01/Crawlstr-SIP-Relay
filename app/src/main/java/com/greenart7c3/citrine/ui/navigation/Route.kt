@@ -2,10 +2,12 @@ package com.greenart7c3.citrine.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -26,6 +28,12 @@ sealed class Route(
 
     data object Crawlstr : Route(
         route = "Crawlstr",
+        icon = Icons.Outlined.Language,
+        selectedIcon = Icons.Default.Search,
+    )
+
+    data object Search : Route(
+        route = "Search",
         icon = Icons.Outlined.Search,
         selectedIcon = Icons.Default.Search,
     )
@@ -145,7 +153,7 @@ sealed class Route(
     )
 }
 
-val navigationItems = listOf(Route.Home, Route.Crawlstr, Route.Indexstr, Route.Settings)
+val navigationItems = listOf(Route.Home, Route.Crawlstr, Route.Indexstr, Route.Search, Route.Settings)
 
 val settingsSubRoutes = setOf(
     Route.RelayInfoSettings.route,
