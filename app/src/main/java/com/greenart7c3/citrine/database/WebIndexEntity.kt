@@ -128,8 +128,28 @@ interface WebIndexDao {
     @Query("DELETE FROM WebIndexEntity WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
 
+    @Query(
+        """
+        SELECT * FROM WebIndexEntity
+         WHERE :query = ''
+            OR title LIKE '%' || :query || '%'
+            OR COALESCE(description, '') LIKE '%' || :query || '%'
+            OR url LIKE '%' || :query || '%'
+            OR host LIKE '%' || :query || '%'
+         ORDER BY observedAt DESC, firstSeenAt DESC
+         LIMIT 200
+        """,
+    )
+    fun searchDocuments(query: String): Flow<List<WebIndexEntity>>
+
     @Query("SELECT COUNT(*) FROM WebIndexEntity")
     fun countFlow(): Flow<Long>
+
+    @Query("SELECT COUNT(DISTINCT dTag) FROM WebIndexEntity")
+    fun distinctUrlCountFlow(): Flow<Long>
+
+    @Query("SELECT COUNT(DISTINCT pubkey) FROM EventEntity WHERE kind = 39697")
+    fun distinctIndexerCountFlow(): Flow<Long>
 
     @Query("SELECT COUNT(*) FROM WebIndexEntity")
     suspend fun count(): Long

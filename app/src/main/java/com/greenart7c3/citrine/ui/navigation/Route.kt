@@ -1,9 +1,15 @@
 package com.greenart7c3.citrine.ui.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -18,6 +24,36 @@ sealed class Route(
         route = "Home",
         icon = Icons.Outlined.Home,
         selectedIcon = Icons.Default.Home,
+    )
+
+    data object Crawlstr : Route(
+        route = "Crawlstr",
+        icon = Icons.Outlined.Language,
+        selectedIcon = Icons.Default.Language,
+    )
+
+    data object Search : Route(
+        route = "Search",
+        icon = Icons.Outlined.Search,
+        selectedIcon = Icons.Default.Search,
+    )
+
+    data object Indexstr : Route(
+        route = "Indexstr",
+        icon = Icons.Outlined.Cloud,
+        selectedIcon = Icons.Default.Cloud,
+    )
+
+    data object RelayInspector : Route(
+        route = "RelayInspector",
+        icon = Icons.Outlined.Search,
+        selectedIcon = Icons.Default.Search,
+    )
+
+    data object LocalIndex : Route(
+        route = "LocalIndex",
+        icon = Icons.Outlined.Search,
+        selectedIcon = Icons.Default.Search,
     )
 
     data object Settings : Route(
@@ -129,7 +165,7 @@ sealed class Route(
     )
 }
 
-val navigationItems = listOf(Route.Home, Route.Settings)
+val navigationItems = listOf(Route.Home, Route.Crawlstr, Route.Indexstr, Route.Search, Route.Settings)
 
 val settingsSubRoutes = setOf(
     Route.RelayInfoSettings.route,

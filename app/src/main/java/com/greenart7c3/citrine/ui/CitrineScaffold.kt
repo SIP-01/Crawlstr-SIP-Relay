@@ -52,6 +52,10 @@ import com.greenart7c3.citrine.ui.components.DatabaseInfoViewModelFactory
 import com.greenart7c3.citrine.ui.components.EventSection
 import com.greenart7c3.citrine.ui.components.TagsSection
 import com.greenart7c3.citrine.ui.navigation.Route
+import com.greenart7c3.citrine.ui.network.LocalSIP01IndexScreen
+import com.greenart7c3.citrine.ui.network.RelayInspectorScreen
+import com.greenart7c3.citrine.ui.network.SIPNetworkModule
+import com.greenart7c3.citrine.ui.network.SIPNetworkWebAppScreen
 import com.greenart7c3.citrine.ui.settings.AccessControlSettingsScreen
 import com.greenart7c3.citrine.ui.settings.AggregatorSettingsScreen
 import com.greenart7c3.citrine.ui.settings.BackupSettingsScreen
@@ -130,6 +134,41 @@ fun CitrineScaffold(
                     navController = navController,
                     storageHelper = storageHelper,
                     homeViewModel = homeViewModel,
+                )
+            }
+
+            composable(Route.RelayInspector.route) {
+                RelayInspectorScreen(
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                )
+            }
+
+            composable(Route.LocalIndex.route) {
+                val context = LocalContext.current
+                LocalSIP01IndexScreen(
+                    database = AppDatabase.getDatabase(context),
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                )
+            }
+
+            composable(Route.Crawlstr.route) {
+                SIPNetworkWebAppScreen(
+                    module = SIPNetworkModule.CRAWLSTR,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                )
+            }
+
+            composable(Route.Search.route) {
+                SIPNetworkWebAppScreen(
+                    module = SIPNetworkModule.SEARCH,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                )
+            }
+
+            composable(Route.Indexstr.route) {
+                SIPNetworkWebAppScreen(
+                    module = SIPNetworkModule.INDEXSTR,
+                    modifier = Modifier.fillMaxSize().padding(padding),
                 )
             }
 

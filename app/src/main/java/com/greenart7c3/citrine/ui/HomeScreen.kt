@@ -7,8 +7,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.MaterialTheme
@@ -55,12 +58,15 @@ import com.greenart7c3.citrine.server.Settings
 import com.greenart7c3.citrine.service.CustomWebSocketService
 import com.greenart7c3.citrine.service.LocalPreferences
 import com.greenart7c3.citrine.service.RelayAggregator
+import com.greenart7c3.citrine.service.Sip01IndexSync
+import com.greenart7c3.citrine.service.Sip01SyncPhase
 import com.greenart7c3.citrine.ui.components.AddressRow
 import com.greenart7c3.citrine.ui.components.AggregatorStatusCard
 import com.greenart7c3.citrine.ui.components.RelayInfo
 import com.greenart7c3.citrine.ui.dialogs.DeleteAllDialog
 import com.greenart7c3.citrine.ui.dialogs.ImportEventsDialog
 import com.greenart7c3.citrine.ui.navigation.Route
+import com.greenart7c3.citrine.ui.network.SIPNetworkHeader
 import com.greenart7c3.citrine.utils.NetworkUtils
 import com.vitorpamplona.quartz.nip19Bech32.Nip19Parser
 import com.vitorpamplona.quartz.nip19Bech32.entities.NPub
@@ -114,6 +120,13 @@ fun HomeScreen(
         var saveToPreferences by remember { mutableStateOf(false) }
 
         val database = AppDatabase.getDatabase(context)
+        val indexedObservations by database.webIndexDao().countFlow()
+            .collectAsStateWithLifecycle(initialValue = 0L)
+        val uniqueIndexedUrls by database.webIndexDao().distinctUrlCountFlow()
+            .collectAsStateWithLifecycle(initialValue = 0L)
+        val contributingIndexers by database.webIndexDao().distinctIndexerCountFlow()
+            .collectAsStateWithLifecycle(initialValue = 0L)
+        val sip01SyncStatus by Sip01IndexSync.status.collectAsStateWithLifecycle()
         val launcher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.StartActivityForResult(),
             onResult = { result ->
@@ -317,6 +330,70 @@ fun HomeScreen(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            SIPNetworkHeader()
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "LOCAL SIP-01 INDEX",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column {
+                            Text("$indexedObservations", style = MaterialTheme.typography.headlineSmall)
+                            Text("Observations", style = MaterialTheme.typography.labelSmall)
+                        }
+                        Column {
+                            Text("$uniqueIndexedUrls", style = MaterialTheme.typography.headlineSmall)
+                            Text("Unique URLs", style = MaterialTheme.typography.labelSmall)
+                        }
+                        Column {
+                            Text("$contributingIndexers", style = MaterialTheme.typography.headlineSmall)
+                            Text("Indexers", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    val syncPhaseLabel = when (sip01SyncStatus.phase) {
+                        Sip01SyncPhase.IDLE -> "Idle"
+                        Sip01SyncPhase.SYNCING -> "Syncing"
+                        Sip01SyncPhase.LISTENING -> "Listening"
+                        Sip01SyncPhase.PAUSED -> "Paused"
+                    }
+                    Row(
+                        modifier = Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        TextButton(
+                            onClick = { navController.navigate(Route.LocalIndex.route) },
+                        ) {
+                            Text("Browse local index")
+                        }
+                        TextButton(
+                            onClick = { navController.navigate(Route.RelayInspector.route) },
+                        ) {
+                            Text("Inspect relays")
+                        }
+                    }
+                    Text(
+                        text = if (sip01SyncStatus.enabled) {
+                            "Replication: $syncPhaseLabel · ${sip01SyncStatus.relaysConnected}/${sip01SyncStatus.relaysConfigured} peers · ${sip01SyncStatus.eventsReceived} received"
+                        } else {
+                            "Replication: disabled"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
+            }
             if (isUpgradingDatabase.value) {
                 CircularProgressIndicator()
                 Text(stringResource(R.string.upgrading_database))

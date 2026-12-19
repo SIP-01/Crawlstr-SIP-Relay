@@ -1,12 +1,25 @@
-# Crawlstr SIP Relay: a mobile indexing relay for Nostr
+# SIP Network — a mobile Nostr relay and SIP-01 node
 
-A fork of [Citrine](https://github.com/greenart7c3/Citrine) (the Nostr relay for Android) that turns your phone into a **validating index relay and search node for [SIP-01](https://github.com/NostrDanish/SIP-01)** — the Decentralized Search Index Protocol on Nostr.
+A fork of [Citrine](https://github.com/greenart7c3/Citrine) that brings the native Nostr relay, SIP-01 index storage/replication, Crawlstr, Indexstr and federated search into one Android application. The original relay remains a native foreground service; the crawler and search modules use the first-party browser applications.
 
-One shared decentralized index. Many independent indexers. Many independent search engines. No single owner — and now the index fits in your pocket.
+**One network. Independent nodes. Shared knowledge.** One shared decentralized index. Many independent indexers. Many independent search engines. No single owner — and now the network fits in your pocket.
+
+# SIP Network modules
+
+The Android app provides five main destinations:
+
+- **Node** — operate the local Nostr relay, view local/Wi-Fi/Tor addresses and inspect actual local SIP-01 index counts. Open the **Local SIP-01 index** to search recent documents in the native Room database.
+- **Crawlstr** — the live [Crawlstr v3 browser node](https://crawlstr.shakespeare.wtf), including local link lists, file import and signed kind 39697 publishing.
+- **Indexstr** — the live [Indexstr v3 distributed indexing network](https://indexstr-v3.vercel.app), including its browser queue, deterministic sharding and indexing workflows.
+- **Search** — [0xSearchstr](https://0xSearchstr.shakespeare.wtf), federated search over SIP-01 and public web providers.
+- **Relay discovery** — inspect any supplied WebSocket relay URL through NIP-11, with advertised NIP-50 and SIP-01 capability detection.
+- **Settings** — relay access, retention, backup, Tor, peer replication and SIP-01 scope/relay configuration.
+
+The browser modules run inside Android WebView with JavaScript and DOM storage enabled so their IndexedDB queues and per-device indexer keys remain available on the device. File selection is supported for importing user link lists. Their browser runtimes are subject to Android background throttling: keep a crawler screen active while it works, or use the existing headless Scrapling nodes for continuous operation. The native relay itself remains a separate foreground service.
 
 # SIP-01 support
 
-Crawlers like [Crawlstr](https://github.com/NostrDanish/Crwalstr) and [indexstr](https://github.com/NostrDanish/indexstr) publish signed **kind 39697 web index observations**; this relay validates, indexes, replicates, and serves them — the same relay profile as the [UNCAGED Index Relay](https://github.com/NostrDanish/UNCAGED-Index-Relay), on Android:
+Crawlers like [Crawlstr v3](https://github.com/SIP-01/Crawlstr-v3) and [Indexstr v3](https://github.com/SIP-01/indexstr-v3) publish signed **kind 39697 web index observations**; this relay validates, indexes, replicates, and serves them — the same relay profile as the [UNCAGED Index Relay](https://github.com/NostrDanish/UNCAGED-Index-Relay), on Android:
 
 - [x] **Ingestion validation (SIP-01 §12.4)** — malformed observations are rejected with `OK false invalid: …`: schema version, `d` ↔ normalized-`u` consistency, `x` ↔ content-hash consistency, URL allowlist, and all hard length caps are enforced at the door
 - [x] **Byte-compatible URL normalization & hashing** (§7, §3, §8) — the spec's §13 test vectors run as unit tests (`WebDocumentTest`), so this relay deduplicates identically to every other implementation

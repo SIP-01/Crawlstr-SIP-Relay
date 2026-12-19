@@ -1,0 +1,56 @@
+name: SIP Network PWA
+
+on:
+  push:
+    paths:
+      - "pwa/**"
+      - ".github/workflows/pwa.yml"
+  pull_request:
+    paths:
+      - "pwa/**"
+      - ".github/workflows/pwa.yml"
+
+jobs:
+  validate:
+    name: Validate installable PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check pwa/app.js
+          node --check pwa/sw.js
+
+      - name: Validate manifest and local assets
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const manifest = JSON.parse(fs.readFileSync("pwa/manifest.webmanifest", "utf8"));
+          const html = fs.readFileSync("pwa/index.html", "utf8");
+          const app = fs.readFileSync("pwa/app.js", "utf8");
+          if (manifest.name !== "SIP Network") throw new Error("Unexpected PWA name");
+          if (manifest.display !== "standalone") throw new Error("PWA must use standalone display mode");
+          for (const icon of manifest.icons ?? []) {
+            const iconPath = path.join("pwa", icon.src.replace(/^\.\//, ""));
+            if (!fs.existsSync(iconPath)) throw new Error(`Missing PWA icon: ${iconPath}`);
+          }
+          for (const asset of ["index.html", "app.css", "app.js", "sw.js", "manifest.webmanifest", "icon.svg"]) {
+            if (!fs.existsSync(path.join("pwa", asset))) throw new Error(`Missing PWA asset: ${asset}`);
+          }
+          for (const match of app.matchAll(/byId\("([^"]+)"\)/g)) {
+            const id = match[1];
+            if (!html.includes(`id="${id}"`)) throw new Error(`PWA code references missing DOM id: ${id}`);
+          }
+          const pages = [...html.matchAll(/data-page="([^"]+)"/g)].map((match) => match[1]);
+          const panels = [...html.matchAll(/data-panel="([^"]+)"/g)].map((match) => match[1]);
+          for (const page of pages) {
+            if (!panels.includes(page)) throw new Error(`Navigation page has no panel: ${page}`);
+          }
+          for (const match of html.matchAll(/data-go="([^"]+)"/g)) {
+            if (!panels.includes(match[1])) throw new Error(`Quick action has no panel: ${match[1]}`);
+          }
+          console.log("PWA manifest, shell assets, DOM bindings and navigation are valid.");
+          NODE
