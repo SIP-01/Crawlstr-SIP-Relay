@@ -142,27 +142,38 @@ function safeWebUrl(value) {
 }
 
 function extractObservation(event) {
-  const url = event.tags?.find((tag) => tag[0] === "u")?.[1] || "";
-  const dTag = event.tags?.find((tag) => tag[0] === "d")?.[1] || "";
-  const source = event.tags?.find((tag) => tag[0] === "source")?.[1] || "";
+  const tags = Array.isArray(event.tags) ? event.tags : [];
+  const tagValue = (name) => {
+    const tag = tags.find((item) => Array.isArray(item) && item[0] === name);
+    return typeof tag?.[1] === "string" ? tag[1] : "";
+  };
+  const rawUrl = tagValue("u").slice(0, 2048);
+  const dTag = tagValue("d").slice(0, 128);
+  const source = tagValue("source").slice(0, 256);
   let content = {};
-  try {
-    const parsed = JSON.parse(event.content || "{}");
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) content = parsed;
-  } catch {
-    content = {};
+  if (typeof event.content === "string" && event.content.length <= 131072) {
+    try {
+      const parsed = JSON.parse(event.content || "{}");
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) content = parsed;
+    } catch {
+      content = {};
+    }
   }
+  const pubkey = typeof event.pubkey === "string" && /^[0-9a-f]{64}$/i.test(event.pubkey)
+    ? event.pubkey.toLowerCase()
+    : "";
+  const url = safeWebUrl(rawUrl);
   return {
-    id: event.id,
+    id: typeof event.id === "string" ? event.id : "",
     dTag,
-    url: safeWebUrl(url),
-    host: (() => { try { return new URL(url).hostname; } catch { return ""; } })(),
-    title: typeof content.title === "string" ? content.title : "",
-    description: typeof content.description === "string" ? content.description : "",
+    url,
+    host: url ? new URL(url).hostname : "",
+    title: typeof content.title === "string" ? content.title.slice(0, 512) : "",
+    description: typeof content.description === "string" ? content.description.slice(0, 4096) : "",
     source,
-    pubkey: event.pubkey || "",
-    indexers: new Set(event.pubkey ? [event.pubkey] : []),
-    createdAt: Number(event.created_at) || 0,
+    pubkey,
+    indexers: new Set(pubkey ? [pubkey] : []),
+    createdAt: Number.isSafeInteger(event.created_at) ? event.created_at : 0,
     relays: new Set(),
   };
 }
