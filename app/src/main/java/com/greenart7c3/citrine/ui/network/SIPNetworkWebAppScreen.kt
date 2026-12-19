@@ -43,6 +43,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
 fun SIPNetworkWebAppScreen(
@@ -274,8 +277,18 @@ fun SIPNetworkWebAppScreen(
         }
     }
 
-    DisposableEffect(activeWebView) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(activeWebView, lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> activeWebView?.onPause()
+                Lifecycle.Event.ON_RESUME -> activeWebView?.onResume()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             activeWebView?.let { view ->
                 fileChooserCallback?.onReceiveValue(null)
                 fileChooserCallback = null
