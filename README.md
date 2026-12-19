@@ -11,11 +11,11 @@ The Android app provides five main destinations:
 - **Node** — operate the local Nostr relay, view local/Wi-Fi/Tor addresses and inspect actual local SIP-01 index counts. Open the **Local SIP-01 index** to search recent documents in the native Room database.
 - **Crawlstr** — the live [Crawlstr v3 browser node](https://crawlstr.shakespeare.wtf), including local link lists, file import and signed kind 39697 publishing.
 - **Indexstr** — the live [Indexstr v3 distributed indexing network](https://indexstr-v3.vercel.app), including its browser queue, deterministic sharding and indexing workflows.
-- **Search** — [0xSearchstr](https://0xSearchstr.shakespeare.wtf), federated search over SIP-01 and public web providers.
+- **0xSearchstr Search** — [0xSearchstr](https://0xSearchstr.shakespeare.wtf), federated search over SIP-01 and public web providers.
 - **Relay discovery** — inspect any supplied WebSocket relay URL through NIP-11, with advertised NIP-50 and SIP-01 capability detection.
 - **Settings** — relay access, retention, backup, Tor, peer replication and SIP-01 scope/relay configuration.
 
-The browser modules run inside Android WebView with JavaScript and DOM storage enabled so their IndexedDB queues and per-device indexer keys remain available on the device. File selection is supported for importing user link lists. Their browser runtimes are subject to Android background throttling: keep a crawler screen active while it works, or use the existing headless Scrapling nodes for continuous operation. The native relay itself remains a separate foreground service.
+The Crawlstr and Indexstr tabs host the actual first-party v3 applications inside dedicated Android WebViews. Each WebView is created lazily on first visit and remains composed while the user switches SIP Network destinations; navigation therefore no longer disposes the React application or invokes its crawler/indexer stop-on-unmount cleanup. Each app continues to own its IndexedDB queue and per-device signing identity. Search opens 0xSearchstr directly. Android can still throttle browser work when SIP Network itself is backgrounded or its process is killed; this change does not claim an always-on native crawler. Use the existing headless Scrapling node for unattended continuous crawling/indexing. The native relay remains its own foreground service.
 
 # SIP-01 support
 

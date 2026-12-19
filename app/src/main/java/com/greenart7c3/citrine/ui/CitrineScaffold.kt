@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
@@ -26,6 +27,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -111,167 +113,176 @@ fun CitrineScaffold(
         val verticalPadding = (screenWidthDp - percentage)
         val homeViewModel: HomeViewModel = viewModel()
 
-        NavHost(
-            navController = navController,
-            startDestination = Route.Home.route,
-        ) {
-            composable(Route.Logs.route) {
-                LogcatScreen(
-                    onClose = {
-                        navController.navigateUp()
-                    },
-                )
-            }
+        Box(modifier = Modifier.fillMaxSize()) {
+            NavHost(
+                modifier = Modifier.fillMaxSize(),
+                navController = navController,
+                startDestination = Route.Home.route,
+            ) {
+                composable(Route.Logs.route) {
+                    LogcatScreen(
+                        onClose = {
+                            navController.navigateUp()
+                        },
+                    )
+                }
 
-            composable(Route.Home.route) {
-                HomeScreen(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(padding)
-                        .padding(horizontal = verticalPadding)
-                        .padding(top = verticalPadding * 1.5f),
-                    navController = navController,
-                    storageHelper = storageHelper,
-                    homeViewModel = homeViewModel,
-                )
-            }
+                composable(Route.Home.route) {
+                    HomeScreen(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(padding)
+                            .padding(horizontal = verticalPadding)
+                            .padding(top = verticalPadding * 1.5f),
+                        navController = navController,
+                        storageHelper = storageHelper,
+                        homeViewModel = homeViewModel,
+                    )
+                }
 
-            composable(Route.RelayInspector.route) {
-                RelayInspectorScreen(
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
-            }
+                composable(Route.RelayInspector.route) {
+                    RelayInspectorScreen(
+                        modifier = Modifier.fillMaxSize().padding(padding),
+                    )
+                }
 
-            composable(Route.LocalIndex.route) {
-                val context = LocalContext.current
-                LocalSIP01IndexScreen(
-                    database = AppDatabase.getDatabase(context),
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
-            }
+                composable(Route.LocalIndex.route) {
+                    val context = LocalContext.current
+                    LocalSIP01IndexScreen(
+                        database = AppDatabase.getDatabase(context),
+                        modifier = Modifier.fillMaxSize().padding(padding),
+                    )
+                }
 
-            composable(Route.Crawlstr.route) {
-                SIPNetworkWebAppScreen(
-                    module = SIPNetworkModule.CRAWLSTR,
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
-            }
+                composable(Route.Crawlstr.route) {
+                    Box(modifier = Modifier.fillMaxSize().padding(padding))
+                }
 
-            composable(Route.Search.route) {
-                SIPNetworkWebAppScreen(
-                    module = SIPNetworkModule.SEARCH,
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
-            }
+                composable(Route.Search.route) {
+                    Box(modifier = Modifier.fillMaxSize().padding(padding))
+                }
 
-            composable(Route.Indexstr.route) {
-                SIPNetworkWebAppScreen(
-                    module = SIPNetworkModule.INDEXSTR,
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
-            }
+                composable(Route.Indexstr.route) {
+                    Box(modifier = Modifier.fillMaxSize().padding(padding))
+                }
 
-            composable(
-                Route.Feed.route,
-                arguments = listOf(navArgument("kind") { type = NavType.IntType }),
-                content = {
-                    it.arguments?.getInt("kind")?.let { kind ->
-                        val context = LocalContext.current
-                        val database = AppDatabase.getDatabase(context)
-                        val clipboard = LocalClipboard.current
+                composable(
+                    Route.Feed.route,
+                    arguments = listOf(navArgument("kind") { type = NavType.IntType }),
+                    content = {
+                        it.arguments?.getInt("kind")?.let { kind ->
+                            val context = LocalContext.current
+                            val database = AppDatabase.getDatabase(context)
+                            val clipboard = LocalClipboard.current
 
-                        val pager = Pager(
-                            config = PagingConfig(
-                                pageSize = 20,
-                                initialLoadSize = 40,
-                                prefetchDistance = 5,
-                                enablePlaceholders = false,
-                            ),
-                            pagingSourceFactory = {
-                                EventPagingSource(
-                                    dao = database.eventDao(),
-                                    kind = kind,
-                                )
-                            },
-                        )
+                            val pager = Pager(
+                                config = PagingConfig(
+                                    pageSize = 20,
+                                    initialLoadSize = 40,
+                                    prefetchDistance = 5,
+                                    enablePlaceholders = false,
+                                ),
+                                pagingSourceFactory = {
+                                    EventPagingSource(
+                                        dao = database.eventDao(),
+                                        kind = kind,
+                                    )
+                                },
+                            )
 
-                        val events = pager.flow.collectAsLazyPagingItems()
+                            val events = pager.flow.collectAsLazyPagingItems()
 
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(padding),
-                        ) {
-                            items(events.itemCount) { index ->
-                                val event = events[index]
-                                event?.let { eventWithTags ->
-                                    val event = eventWithTags.toEvent()
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(padding),
+                            ) {
+                                items(events.itemCount) { index ->
+                                    val event = events[index]
+                                    event?.let { eventWithTags ->
+                                        val event = eventWithTags.toEvent()
 
-                                    Card(
-                                        modifier = Modifier
-                                            .padding(16.dp),
-                                    ) {
-                                        EventSection(
-                                            label = stringResource(R.string.kind),
-                                            displayValue = "${event.kind}",
-                                            onCopy = {
-                                                copyToClipboard(clipboard, "${event.kind}")
-                                            },
-                                        )
-                                        EventSection(
-                                            label = stringResource(R.string.pubkey),
-                                            displayValue = event.pubKey.toShortenHex(),
-                                            onCopy = {
-                                                copyToClipboard(clipboard, event.pubKey)
-                                            },
-                                        )
-                                        EventSection(
-                                            label = stringResource(R.string.date),
-                                            displayValue = event.createdAt.formatLongToCustomDateTimeWithSeconds(),
-                                            onCopy = {
-                                                copyToClipboard(clipboard, "${event.createdAt}")
-                                            },
-                                        )
-                                        if (event.content.isNotEmpty()) {
-                                            EventSection(
-                                                label = stringResource(R.string.content),
-                                                displayValue = event.content,
-                                                onCopy = {
-                                                    copyToClipboard(clipboard, event.content)
-                                                },
-                                            )
-                                        }
-                                        if (event.tags.isNotEmpty()) {
-                                            TagsSection(
-                                                label = stringResource(R.string.tags),
-                                                tags = event.tags,
-                                                onCopy = {
-                                                    copyToClipboard(
-                                                        clipboard,
-                                                        event.tags.joinToString(separator = ", ") { mainTag -> "[${mainTag.joinToString(separator = ", ") { tag -> "\"${tag}\"" }}]" },
-                                                    )
-                                                },
-                                            )
-                                        }
-                                        ElevatedButton(
+                                        Card(
                                             modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(8.dp),
-                                            onClick = {
-                                                copyToClipboard(clipboard, event.toJson())
-                                            },
-                                            content = {
-                                                Text(stringResource(R.string.copy_raw_json))
-                                            },
-                                        )
+                                                .padding(16.dp),
+                                        ) {
+                                            EventSection(
+                                                label = stringResource(R.string.kind),
+                                                displayValue = "${event.kind}",
+                                                onCopy = {
+                                                    copyToClipboard(clipboard, "${event.kind}")
+                                                },
+                                            )
+                                            EventSection(
+                                                label = stringResource(R.string.pubkey),
+                                                displayValue = event.pubKey.toShortenHex(),
+                                                onCopy = {
+                                                    copyToClipboard(clipboard, event.pubKey)
+                                                },
+                                            )
+                                            EventSection(
+                                                label = stringResource(R.string.date),
+                                                displayValue = event.createdAt.formatLongToCustomDateTimeWithSeconds(),
+                                                onCopy = {
+                                                    copyToClipboard(clipboard, "${event.createdAt}")
+                                                },
+                                            )
+                                            if (event.content.isNotEmpty()) {
+                                                EventSection(
+                                                    label = stringResource(R.string.content),
+                                                    displayValue = event.content,
+                                                    onCopy = {
+                                                        copyToClipboard(clipboard, event.content)
+                                                    },
+                                                )
+                                            }
+                                            if (event.tags.isNotEmpty()) {
+                                                TagsSection(
+                                                    label = stringResource(R.string.tags),
+                                                    tags = event.tags,
+                                                    onCopy = {
+                                                        copyToClipboard(
+                                                            clipboard,
+                                                            event.tags.joinToString(separator = ", ") { mainTag -> "[${mainTag.joinToString(separator = ", ") { tag -> "\"${tag}\"" }}]" },
+                                                        )
+                                                    },
+                                                )
+                                            }
+                                            ElevatedButton(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(8.dp),
+                                                onClick = {
+                                                    copyToClipboard(clipboard, event.toJson())
+                                                },
+                                                content = {
+                                                    Text(stringResource(R.string.copy_raw_json))
+                                                },
+                                            )
+                                        }
                                     }
                                 }
-                            }
 
-                            events.apply {
-                                when (loadState.refresh) {
-                                    is LoadState.Loading -> item {
+                                events.apply {
+                                    when (loadState.refresh) {
+                                        is LoadState.Loading -> item {
+                                            Box(
+                                                Modifier.fillMaxWidth(),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier
+                                                        .padding(16.dp),
+                                                )
+                                            }
+                                        }
+                                        else -> { }
+                                    }
+                                }
+
+                                item {
+                                    if (events.loadState.append is LoadState.Loading) {
                                         Box(
                                             Modifier.fillMaxWidth(),
                                             contentAlignment = Alignment.Center,
@@ -282,153 +293,155 @@ fun CitrineScaffold(
                                             )
                                         }
                                     }
-                                    else -> { }
                                 }
                             }
-
-                            item {
-                                if (events.loadState.append is LoadState.Loading) {
-                                    Box(
-                                        Modifier.fillMaxWidth(),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier
-                                                .padding(16.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-            )
-
-            composable(
-                Route.ContactsScreen.route,
-                arguments = listOf(navArgument("pubkey") { type = NavType.StringType }, navArgument("packageName") { type = NavType.StringType }),
-                content = {
-                    it.arguments?.getString("pubkey")?.let { pubkey ->
-                        ContactsScreen(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(padding)
-                                .padding(16.dp),
-                            pubKey = pubkey,
-                            packageName = it.arguments?.getString("packageName") ?: "",
-                            navController = navController,
-                        )
-                    }
-                },
-            )
-
-            composable(Route.Settings.route) {
-                SettingsScreen(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(16.dp),
-                    navController = navController,
-                    onApplyChanges = {
-                        val context = Citrine.instance
-                        coroutineScope.launch(Dispatchers.IO) {
-                            homeViewModel.stop(context)
-                            delay(1000)
-                            homeViewModel.start(context)
                         }
                     },
                 )
-            }
 
-            val restartRelay: () -> Unit = {
-                val context = Citrine.instance
-                coroutineScope.launch(Dispatchers.IO) {
-                    homeViewModel.stop(context)
-                    delay(1000)
-                    homeViewModel.start(context)
+                composable(
+                    Route.ContactsScreen.route,
+                    arguments = listOf(navArgument("pubkey") { type = NavType.StringType }, navArgument("packageName") { type = NavType.StringType }),
+                    content = {
+                        it.arguments?.getString("pubkey")?.let { pubkey ->
+                            ContactsScreen(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(padding)
+                                    .padding(16.dp),
+                                pubKey = pubkey,
+                                packageName = it.arguments?.getString("packageName") ?: "",
+                                navController = navController,
+                            )
+                        }
+                    },
+                )
+
+                composable(Route.Settings.route) {
+                    SettingsScreen(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(16.dp),
+                        navController = navController,
+                        onApplyChanges = {
+                            val context = Citrine.instance
+                            coroutineScope.launch(Dispatchers.IO) {
+                                homeViewModel.stop(context)
+                                delay(1000)
+                                homeViewModel.start(context)
+                            }
+                        },
+                    )
                 }
-                Unit
-            }
-            val subScreenModifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
 
-            composable(Route.RelayInfoSettings.route) {
-                RelayInfoSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
-            }
-            composable(Route.AccessControlSettings.route) {
-                AccessControlSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
-            }
-            composable(Route.NetworkSettings.route) {
-                NetworkSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
-            }
-            composable(Route.AggregatorSettings.route) {
-                AggregatorSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
-            }
-            composable(Route.Sip01Settings.route) {
-                Sip01SettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
-            }
-            composable(Route.RetentionSettings.route) {
-                RetentionSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
-            }
-            composable(Route.BackupSettings.route) {
-                BackupSettingsScreen(modifier = subScreenModifier, storageHelper = storageHelper, onApplyChanges = restartRelay)
-            }
-            composable(Route.WebClientsSettings.route) {
-                WebClientsSettingsScreen(
-                    modifier = subScreenModifier,
-                    storageHelper = storageHelper,
-                    onApplyChanges = restartRelay,
-                    onBrowseNsites = { navController.navigate(Route.BrowseNsites.route) },
-                    onNsiteRelays = { navController.navigate(Route.NsiteRelaysSettings.route) },
-                )
-            }
-            composable(Route.Nip86Settings.route) {
-                Nip86SettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
-            }
-            composable(Route.BrowseNsites.route) {
-                BrowseNsitesScreen(modifier = subScreenModifier)
-            }
-            composable(Route.NsiteRelaysSettings.route) {
-                NsiteRelaysSettingsScreen(modifier = subScreenModifier)
+                val restartRelay: () -> Unit = {
+                    val context = Citrine.instance
+                    coroutineScope.launch(Dispatchers.IO) {
+                        homeViewModel.stop(context)
+                        delay(1000)
+                        homeViewModel.start(context)
+                    }
+                    Unit
+                }
+                val subScreenModifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(16.dp)
+
+                composable(Route.RelayInfoSettings.route) {
+                    RelayInfoSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
+                }
+                composable(Route.AccessControlSettings.route) {
+                    AccessControlSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
+                }
+                composable(Route.NetworkSettings.route) {
+                    NetworkSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
+                }
+                composable(Route.AggregatorSettings.route) {
+                    AggregatorSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
+                }
+                composable(Route.Sip01Settings.route) {
+                    Sip01SettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
+                }
+                composable(Route.RetentionSettings.route) {
+                    RetentionSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
+                }
+                composable(Route.BackupSettings.route) {
+                    BackupSettingsScreen(modifier = subScreenModifier, storageHelper = storageHelper, onApplyChanges = restartRelay)
+                }
+                composable(Route.WebClientsSettings.route) {
+                    WebClientsSettingsScreen(
+                        modifier = subScreenModifier,
+                        storageHelper = storageHelper,
+                        onApplyChanges = restartRelay,
+                        onBrowseNsites = { navController.navigate(Route.BrowseNsites.route) },
+                        onNsiteRelays = { navController.navigate(Route.NsiteRelaysSettings.route) },
+                    )
+                }
+                composable(Route.Nip86Settings.route) {
+                    Nip86SettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
+                }
+                composable(Route.BrowseNsites.route) {
+                    BrowseNsitesScreen(modifier = subScreenModifier)
+                }
+                composable(Route.NsiteRelaysSettings.route) {
+                    NsiteRelaysSettingsScreen(modifier = subScreenModifier)
+                }
+
+                composable(Route.DatabaseInfo.route) {
+                    val context = LocalContext.current
+                    val viewModel = viewModel<DatabaseInfoViewModel>(
+                        factory = DatabaseInfoViewModelFactory(AppDatabase.getDatabase(context)),
+                    )
+                    DatabaseInfo(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(16.dp),
+                        database = AppDatabase.getDatabase(context),
+                        navController = navController,
+                        viewModel = viewModel,
+                    )
+                }
+
+                composable(Route.DownloadYourEventsUserScreen.route) {
+                    DownloadYourEventsUserScreen(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(16.dp),
+                        navController = navController,
+                    )
+                }
+
+                composable(Route.Rebroadcast.route) {
+                    RebroadcastScreen(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(16.dp),
+                    )
+                }
             }
 
-            composable(Route.DatabaseInfo.route) {
-                val context = LocalContext.current
-                val viewModel = viewModel<DatabaseInfoViewModel>(
-                    factory = DatabaseInfoViewModelFactory(AppDatabase.getDatabase(context)),
-                )
-                DatabaseInfo(
+            // Keep each first-party WebView composed after its first visit. The
+            // NavHost route is only a navigation destination; leaving it no longer
+            // disposes the Crawlstr/Indexstr/0xSearchstr browser runtime.
+            val activeSIPModule = SIPNetworkModule.forRoute(destinationRoute)
+            SIPNetworkModule.values().forEach { module ->
+                val visible = activeSIPModule == module
+                SIPNetworkWebAppScreen(
+                    module = module,
+                    isVisible = visible,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
-                        .padding(16.dp),
-                    database = AppDatabase.getDatabase(context),
-                    navController = navController,
-                    viewModel = viewModel,
+                        .zIndex(if (visible) 1f else -1f)
+                        .alpha(if (visible) 1f else 0f),
                 )
             }
-
-            composable(Route.DownloadYourEventsUserScreen.route) {
-                DownloadYourEventsUserScreen(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(16.dp),
-                    navController = navController,
-                )
-            }
-
-            composable(Route.Rebroadcast.route) {
-                RebroadcastScreen(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(16.dp),
-                )
-            }
+            DisplayCrashMessages()
         }
-        DisplayCrashMessages()
     }
 }

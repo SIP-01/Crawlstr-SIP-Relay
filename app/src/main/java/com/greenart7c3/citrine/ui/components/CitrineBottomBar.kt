@@ -65,6 +65,8 @@ fun CitrineBottomBar(
                             Text(
                                 if (it == Route.Home) {
                                     stringResource(R.string.module_node)
+                                } else if (it == Route.Search) {
+                                    stringResource(R.string.module_0xsearchstr)
                                 } else {
                                     it.route
                                 },

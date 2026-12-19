@@ -2,6 +2,7 @@ package com.greenart7c3.citrine.ui.network
 
 import android.content.Intent
 import android.net.Uri
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
@@ -15,6 +16,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,17 +45,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 @Composable
 fun SIPNetworkWebAppScreen(
     module: SIPNetworkModule,
     modifier: Modifier = Modifier,
+    isVisible: Boolean = true,
 ) {
     val context = LocalContext.current
     var webView by remember(module) { mutableStateOf<WebView?>(null) }
+    var hasBeenOpened by remember(module) { mutableStateOf(false) }
     var pageProgress by remember(module) { mutableIntStateOf(0) }
     var pageError by remember(module) { mutableStateOf<String?>(null) }
     var fileChooserCallback by remember(module) { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+
+    LaunchedEffect(isVisible) {
+        if (isVisible) hasBeenOpened = true
+    }
 
     val filePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult(),
@@ -73,7 +85,7 @@ fun SIPNetworkWebAppScreen(
     }
 
     val activeWebView = webView
-    BackHandler(enabled = activeWebView?.canGoBack() == true) {
+    BackHandler(enabled = isVisible && activeWebView?.canGoBack() == true) {
         activeWebView?.goBack()
     }
 
@@ -88,6 +100,13 @@ fun SIPNetworkWebAppScreen(
                 module.runtimeNote,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "This session stays mounted while you switch SIP Network tabs. " +
+                    "Android may still throttle background work when the app itself is in the background.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 4.dp),
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -140,109 +159,151 @@ fun SIPNetworkWebAppScreen(
             )
         }
 
-        AndroidView(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            factory = {
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.databaseEnabled = true
-                    settings.loadsImagesAutomatically = true
-                    settings.javaScriptCanOpenWindowsAutomatically = false
-                    settings.setSupportMultipleWindows(false)
-                    settings.allowFileAccess = false
-                    settings.allowContentAccess = true
-                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                    settings.cacheMode = WebSettings.LOAD_DEFAULT
-                    settings.safeBrowsingEnabled = true
-                    CookieManager.getInstance().setAcceptCookie(true)
-                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+        ) {
+            if (hasBeenOpened) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = {
+                        WebView(context).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.databaseEnabled = true
+                            settings.loadsImagesAutomatically = true
+                            settings.javaScriptCanOpenWindowsAutomatically = false
+                            settings.setSupportMultipleWindows(false)
+                            settings.allowFileAccess = false
+                            settings.allowContentAccess = true
+                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                            settings.cacheMode = WebSettings.LOAD_DEFAULT
+                            settings.safeBrowsingEnabled = true
+                            CookieManager.getInstance().setAcceptCookie(true)
+                            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
 
-                    webViewClient = object : WebViewClient() {
-                        override fun shouldOverrideUrlLoading(
-                            view: WebView?,
-                            request: WebResourceRequest?,
-                        ): Boolean {
-                            val uri = request?.url ?: return true
-                            if (!request.isForMainFrame) return false
-                            if (uri.scheme.equals("https", ignoreCase = true) &&
-                                isTrustedSIPNetworkHost(module, uri.host)
-                            ) {
-                                return false
-                            }
-                            if (uri.scheme.equals("https", ignoreCase = true) ||
-                                uri.scheme.equals("http", ignoreCase = true) ||
-                                uri.scheme.equals("mailto", ignoreCase = true) ||
-                                uri.scheme.equals("tel", ignoreCase = true)
-                            ) {
-                                runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            webViewClient = object : WebViewClient() {
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                ): Boolean {
+                                    val uri = request?.url ?: return true
+                                    if (!request.isForMainFrame) return false
+                                    if (
+                                        uri.scheme.equals("https", ignoreCase = true) &&
+                                        isTrustedSIPNetworkHost(module, uri.host)
+                                    ) {
+                                        return false
+                                    }
+                                    if (
+                                        uri.scheme.equals("https", ignoreCase = true) ||
+                                        uri.scheme.equals("http", ignoreCase = true) ||
+                                        uri.scheme.equals("mailto", ignoreCase = true) ||
+                                        uri.scheme.equals("tel", ignoreCase = true)
+                                    ) {
+                                        runCatching {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                        }
+                                    }
+                                    return true
+                                }
+
+                                override fun onPageStarted(
+                                    view: WebView?,
+                                    url: String?,
+                                    favicon: android.graphics.Bitmap?,
+                                ) {
+                                    pageError = null
+                                    pageProgress = 1
+                                }
+
+                                override fun onPageFinished(view: WebView?, url: String?) {
+                                    pageProgress = 100
+                                }
+
+                                override fun onReceivedError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    error: WebResourceError?,
+                                ) {
+                                    if (request?.isForMainFrame == true) {
+                                        pageError = error?.description?.toString()
+                                            ?: "The service could not be loaded."
+                                    }
                                 }
                             }
-                            return true
-                        }
 
-                        override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                            pageError = null
-                            pageProgress = 1
-                        }
-
-                        override fun onPageFinished(view: WebView?, url: String?) {
-                            pageProgress = 100
-                        }
-
-                        override fun onReceivedError(
-                            view: WebView?,
-                            request: WebResourceRequest?,
-                            error: WebResourceError?,
-                        ) {
-                            if (request?.isForMainFrame == true) {
-                                pageError = error?.description?.toString() ?: "The service could not be loaded."
-                            }
-                        }
-                    }
-
-                    webChromeClient = object : WebChromeClient() {
-                        override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                            pageProgress = newProgress
-                        }
-
-                        override fun onShowFileChooser(
-                            webView: WebView?,
-                            filePathCallback: ValueCallback<Array<Uri>>?,
-                            fileChooserParams: FileChooserParams?,
-                        ): Boolean {
-                            fileChooserCallback?.onReceiveValue(null)
-                            fileChooserCallback = filePathCallback
-                            return try {
-                                val pickerIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                                    addCategory(Intent.CATEGORY_OPENABLE)
-                                    type = "*/*"
-                                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            webChromeClient = object : WebChromeClient() {
+                                override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                    pageProgress = newProgress
                                 }
-                                filePicker.launch(pickerIntent)
-                                true
-                            } catch (_: Exception) {
-                                fileChooserCallback?.onReceiveValue(null)
-                                fileChooserCallback = null
-                                false
-                            }
-                        }
-                    }
 
-                    loadUrl(module.url)
+                                override fun onShowFileChooser(
+                                    webView: WebView?,
+                                    filePathCallback: ValueCallback<Array<Uri>>?,
+                                    fileChooserParams: FileChooserParams?,
+                                ): Boolean {
+                                    fileChooserCallback?.onReceiveValue(null)
+                                    fileChooserCallback = filePathCallback
+                                    return try {
+                                        val pickerIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                            addCategory(Intent.CATEGORY_OPENABLE)
+                                            type = "*/*"
+                                            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                                        }
+                                        filePicker.launch(pickerIntent)
+                                        true
+                                    } catch (_: Exception) {
+                                        fileChooserCallback?.onReceiveValue(null)
+                                        fileChooserCallback = null
+                                        false
+                                    }
+                                }
+                            }
+
+                            loadUrl(module.url)
+                        }
+                    },
+                    update = { view ->
+                        view.isEnabled = isVisible
+                        view.isClickable = isVisible
+                        view.isFocusable = isVisible
+                        view.importantForAccessibility = if (isVisible) {
+                            View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                        } else {
+                            View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                        }
+                        if (webView !== view) webView = view
+                    },
+                )
+            } else {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        "Open this tab to start " + module.title + ".",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-            },
-            update = { view ->
-                if (webView !== view) webView = view
-            },
-        )
+            }
+        }
     }
 
-    DisposableEffect(activeWebView) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(activeWebView, lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> activeWebView?.onPause()
+                Lifecycle.Event.ON_RESUME -> activeWebView?.onResume()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             activeWebView?.let { view ->
                 fileChooserCallback?.onReceiveValue(null)
                 fileChooserCallback = null
