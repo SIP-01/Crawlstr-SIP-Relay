@@ -21,11 +21,11 @@ enum class SIPNetworkModule(
         runtimeNote = "Browser crawler · keep this screen active while crawling. Android may pause browser work when the app is backgrounded.",
     ),
     SEARCH(
-        title = "Search",
+        title = "0xSearchstr",
         url = "https://0xSearchstr.shakespeare.wtf",
         host = "0xsearchstr.shakespeare.wtf",
-        description = "Search the shared SIP-01 index and public web providers.",
-        runtimeNote = "Federated search · your query stays in the browser; published index observations contain public page metadata, not your search terms.",
+        description = "Search with 0xSearchstr across the SIP-01 index and public web providers.",
+        runtimeNote = "0xSearchstr federated search · no Dsearch fallback.",
     ),
     INDEXSTR(
         title = "Indexstr",
