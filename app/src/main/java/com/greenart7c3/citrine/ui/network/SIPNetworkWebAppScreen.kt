@@ -158,7 +158,7 @@ fun SIPNetworkWebAppScreen(
                     settings.cacheMode = WebSettings.LOAD_DEFAULT
                     settings.safeBrowsingEnabled = true
                     CookieManager.getInstance().setAcceptCookie(true)
-                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
 
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(
