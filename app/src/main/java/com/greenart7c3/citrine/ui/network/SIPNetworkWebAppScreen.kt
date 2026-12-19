@@ -166,8 +166,8 @@ fun SIPNetworkWebAppScreen(
                             request: WebResourceRequest?,
                         ): Boolean {
                             val uri = request?.url ?: return true
-                            if (request.isForMainFrame &&
-                                uri.scheme.equals("https", ignoreCase = true) &&
+                            if (!request.isForMainFrame) return false
+                            if (uri.scheme.equals("https", ignoreCase = true) &&
                                 isTrustedSIPNetworkHost(module, uri.host)
                             ) {
                                 return false
@@ -223,13 +223,22 @@ fun SIPNetworkWebAppScreen(
                             filePathCallback: ValueCallback<Array<Uri>>?,
                             fileChooserParams: FileChooserParams?,
                         ): Boolean {
-                            this@apply.let {
-                                // Cancel any chooser request left open by the page before
-                                // handing the new request to Android's document picker.
-                            }
+                            this@apply.let { /* retain the host WebView while the picker is open */ }
                             fileChooserCallback?.onReceiveValue(null)
-                            this@SIPNetworkWebAppScreen_fileChooserPlaceholder
-                            return false
+                            fileChooserCallback = filePathCallback
+                            return try {
+                                val pickerIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                                    addCategory(Intent.CATEGORY_OPENABLE)
+                                    type = "*/*"
+                                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                                }
+                                filePicker.launch(pickerIntent)
+                                true
+                            } catch (_: Exception) {
+                                fileChooserCallback?.onReceiveValue(null)
+                                fileChooserCallback = null
+                                false
+                            }
                         }
                     }
 
