@@ -142,6 +142,13 @@ fun CitrineScaffold(
                 )
             }
 
+            composable(Route.Search.route) {
+                SIPNetworkWebAppScreen(
+                    module = SIPNetworkModule.SEARCH,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                )
+            }
+
             composable(Route.Indexstr.route) {
                 SIPNetworkWebAppScreen(
                     module = SIPNetworkModule.INDEXSTR,
