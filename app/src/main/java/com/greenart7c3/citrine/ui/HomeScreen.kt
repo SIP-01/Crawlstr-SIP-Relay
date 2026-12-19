@@ -367,11 +367,20 @@ fun HomeScreen(
                         Sip01SyncPhase.LISTENING -> "Listening"
                         Sip01SyncPhase.PAUSED -> "Paused"
                     }
-                    TextButton(
-                        onClick = { navController.navigate(Route.LocalIndex.route) },
+                    Row(
                         modifier = Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text("Browse local index")
+                        TextButton(
+                            onClick = { navController.navigate(Route.LocalIndex.route) },
+                        ) {
+                            Text("Browse local index")
+                        }
+                        TextButton(
+                            onClick = { navController.navigate(Route.RelayInspector.route) },
+                        ) {
+                            Text("Inspect relays")
+                        }
                     }
                     Text(
                         text = if (sip01SyncStatus.enabled) {
