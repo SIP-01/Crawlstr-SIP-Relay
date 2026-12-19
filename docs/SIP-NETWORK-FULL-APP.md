@@ -46,6 +46,8 @@ Keep the existing package ID, database schema and relay protocol stable during t
 - [x] Preserve the existing relay lifecycle and database.
 - [x] Add Crawlstr, Indexstr and 0xSearchstr browser module entry points.
 - [x] Add reactive local SIP-01 index metrics.
+- [x] Browse/search locally stored SIP-01 documents.
+- [x] Inspect user-supplied relays through NIP-11 and detect advertised NIP-50/SIP-01.
 - [ ] Baseline Android unit tests and debug APK build verified in CI.
 
 ### Phase 2 — native relay operator experience
