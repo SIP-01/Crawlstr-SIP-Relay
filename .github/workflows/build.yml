@@ -52,6 +52,33 @@ jobs:
       - name: Build APK (gradle)
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Verify APK can coexist with Citrine
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-universal-debug.apk"
+          APKANALYZER="$(command -v apkanalyzer || true)"
+          if [ -z "$APKANALYZER" ]; then
+            APKANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          fi
+          test -x "$APKANALYZER"
+          APP_ID="$("$APKANALYZER" manifest application-id "$APK")"
+          EXPECTED_ID="online.oxprivacy.sipnetwork.debug"
+          test "$APP_ID" = "$EXPECTED_ID"
+          MANIFEST="$("$APKANALYZER" manifest print "$APK")"
+          grep -Fq "$EXPECTED_ID.provider" <<< "$MANIFEST"
+          grep -Fq "$EXPECTED_ID.permission.READ_EVENTS" <<< "$MANIFEST"
+          grep -Fq "$EXPECTED_ID.permission.WRITE_EVENTS" <<< "$MANIFEST"
+          if grep -Fq "com.greenart7c3.citrine.provider" <<< "$MANIFEST"; then
+            echo "SIP Network still claims Citrine's content provider authority."
+            exit 1
+          fi
+          if grep -Fq "com.greenart7c3.citrine.permission." <<< "$MANIFEST"; then
+            echo "SIP Network still claims Citrine's custom permissions."
+            exit 1
+          fi
+          echo "Verified independent install identity: $APP_ID"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
