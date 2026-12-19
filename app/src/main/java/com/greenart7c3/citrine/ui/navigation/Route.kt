@@ -44,6 +44,12 @@ sealed class Route(
         selectedIcon = Icons.Default.Cloud,
     )
 
+    data object LocalIndex : Route(
+        route = "LocalIndex",
+        icon = Icons.Outlined.Search,
+        selectedIcon = Icons.Default.Search,
+    )
+
     data object Settings : Route(
         route = "Settings",
         icon = Icons.Outlined.Settings,
