@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,49 +79,51 @@ fun SIPNetworkWebAppScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(module.description, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    module.runtimeNote,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(
-                enabled = activeWebView?.canGoBack() == true,
-                onClick = { activeWebView?.goBack() },
+            Text(module.description, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                module.runtimeNote,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-            IconButton(
-                enabled = activeWebView?.canGoForward() == true,
-                onClick = { activeWebView?.goForward() },
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Forward")
-            }
-            IconButton(onClick = { activeWebView?.reload() }) {
-                Icon(Icons.Default.Refresh, contentDescription = "Reload")
-            }
-            IconButton(
-                onClick = {
-                    runCatching {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(module.url)))
-                    }
-                },
-            ) {
-                Icon(Icons.Default.OpenInBrowser, contentDescription = "Open in browser")
+                IconButton(
+                    enabled = activeWebView?.canGoBack() == true,
+                    onClick = { activeWebView?.goBack() },
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                }
+                IconButton(
+                    enabled = activeWebView?.canGoForward() == true,
+                    onClick = { activeWebView?.goForward() },
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Forward")
+                }
+                IconButton(onClick = { activeWebView?.reload() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Reload")
+                }
+                IconButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(module.url)))
+                        }
+                    },
+                ) {
+                    Icon(Icons.Default.OpenInBrowser, contentDescription = "Open in browser")
+                }
             }
         }
 
         if (pageProgress in 1..99) {
-            CircularProgressIndicator(
+            LinearProgressIndicator(
                 progress = pageProgress / 100f,
                 modifier = Modifier
                     .fillMaxWidth()
