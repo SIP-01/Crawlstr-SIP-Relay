@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Citrine"
+rootProject.name = "SIP Network"
 include(":app")
  
