@@ -58,6 +58,8 @@ import com.greenart7c3.citrine.server.Settings
 import com.greenart7c3.citrine.service.CustomWebSocketService
 import com.greenart7c3.citrine.service.LocalPreferences
 import com.greenart7c3.citrine.service.RelayAggregator
+import com.greenart7c3.citrine.service.Sip01IndexSync
+import com.greenart7c3.citrine.service.Sip01SyncPhase
 import com.greenart7c3.citrine.ui.components.AddressRow
 import com.greenart7c3.citrine.ui.components.AggregatorStatusCard
 import com.greenart7c3.citrine.ui.components.RelayInfo
@@ -124,6 +126,7 @@ fun HomeScreen(
             .collectAsStateWithLifecycle(initialValue = 0L)
         val contributingIndexers by database.webIndexDao().distinctIndexerCountFlow()
             .collectAsStateWithLifecycle(initialValue = 0L)
+        val sip01SyncStatus by Sip01IndexSync.status.collectAsStateWithLifecycle()
         val launcher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.StartActivityForResult(),
             onResult = { result ->
@@ -358,6 +361,22 @@ fun HomeScreen(
                             Text("Indexers", style = MaterialTheme.typography.labelSmall)
                         }
                     }
+                    val syncPhaseLabel = when (sip01SyncStatus.phase) {
+                        Sip01SyncPhase.IDLE -> "Idle"
+                        Sip01SyncPhase.SYNCING -> "Syncing"
+                        Sip01SyncPhase.LISTENING -> "Listening"
+                        Sip01SyncPhase.PAUSED -> "Paused"
+                    }
+                    Text(
+                        text = if (sip01SyncStatus.enabled) {
+                            "Replication: $syncPhaseLabel · ${sip01SyncStatus.relaysConnected}/${sip01SyncStatus.relaysConfigured} peers · ${sip01SyncStatus.eventsReceived} received"
+                        } else {
+                            "Replication: disabled"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
                 }
             }
             if (isUpgradingDatabase.value) {
