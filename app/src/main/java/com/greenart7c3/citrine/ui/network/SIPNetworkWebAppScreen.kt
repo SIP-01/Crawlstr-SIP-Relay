@@ -3,6 +3,7 @@ package com.greenart7c3.citrine.ui.network
 import android.content.Intent
 import android.net.Uri
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -309,6 +310,7 @@ fun SIPNetworkWebAppScreen(
                 view.stopLoading()
                 view.webChromeClient = null
                 view.webViewClient = WebViewClient()
+                (view.parent as? ViewGroup)?.removeView(view)
                 view.destroy()
             }
         }
