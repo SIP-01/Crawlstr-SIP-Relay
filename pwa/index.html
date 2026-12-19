@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071724">
+  <meta name="description" content="SIP Network — independent Nostr nodes, shared SIP-01 knowledge.">
+  <meta name="color-scheme" content="dark">
+  <title>SIP Network</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./app.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="SIP Network home">
+        <img src="./icon.svg" alt="" width="44" height="44">
+        <span class="brand-copy">
+          <span class="eyebrow">DECENTRALISED SEARCH NETWORK</span>
+          <strong>SIP Network</strong>
+          <span class="tagline">One network. Independent nodes. Shared knowledge.</span>
+        </span>
+      </a>
+      <div class="top-actions">
+        <span id="connection-state" class="connection-state" data-state="offline">Offline</span>
+        <button id="install-button" class="button button-primary" type="button" hidden>Install app</button>
+      </div>
+    </header>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-button active" type="button" data-page="node" aria-current="page">Node</button>
+      <button class="nav-button" type="button" data-page="search">Search</button>
+      <button class="nav-button" type="button" data-page="crawlstr">Crawlstr</button>
+      <button class="nav-button" type="button" data-page="indexstr">Indexstr</button>
+      <button class="nav-button" type="button" data-page="discovery">Discovery</button>
+      <button class="nav-button" type="button" data-page="settings">Settings</button>
+    </nav>
+
+    <main>
+      <section id="page-node" class="page" data-panel="node">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">NETWORK OVERVIEW</p>
+            <h1>Your SIP Network console</h1>
+            <p class="muted">A browser companion for the native relay, independent crawlers and shared SIP-01 index.</p>
+          </div>
+          <span class="mode-pill">PWA CLIENT</span>
+        </div>
+
+        <div class="grid grid-three">
+          <article class="metric-card">
+            <span class="metric-label">Configured relays</span>
+            <strong id="relay-count" class="metric-value">—</strong>
+            <span class="metric-note">Your local peer list</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Search results</span>
+            <strong id="result-count" class="metric-value">—</strong>
+            <span class="metric-note">Latest federated query</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Runtime</span>
+            <strong class="metric-value metric-word">Browser</strong>
+            <span class="metric-note">Offline shell · online relay access</span>
+          </article>
+        </div>
+
+        <div class="notice notice-info">
+          <strong>This PWA is a client, not a persistent relay.</strong>
+          <p>It can search connected Nostr relays and launch the browser crawler/indexer. It does not host an always-on WebSocket relay or guarantee background crawling. Use the Android foreground relay or a headless VPS/Umbrel node for continuous operation.</p>
+        </div>
+
+        <div class="grid grid-two">
+          <article class="panel-card">
+            <div class="panel-title-row">
+              <h2>Connected network</h2>
+              <span class="live-dot" aria-hidden="true"></span>
+            </div>
+            <p class="muted">Configured SIP-01/Nostr peers are stored locally in this browser.</p>
+            <div id="overview-relays" class="stack-list"></div>
+            <button class="button button-secondary" type="button" data-go="settings">Manage relays</button>
+          </article>
+          <article class="panel-card">
+            <h2>Quick actions</h2>
+            <div class="quick-actions">
+              <button class="action-card" type="button" data-go="search">
+                <span class="action-symbol">⌕</span>
+                <span><strong>Search the index</strong><small>Federated NIP-50 queries</small></span>
+              </button>
+              <button class="action-card" type="button" data-go="discovery">
+                <span class="action-symbol">⌘</span>
+                <span><strong>Inspect a relay</strong><small>NIP-11 and SIP-01 capabilities</small></span>
+              </button>
+              <button class="action-card" type="button" data-go="crawlstr">
+                <span class="action-symbol">↗</span>
+                <span><strong>Open Crawlstr</strong><small>Run an independent crawler</small></span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-search" class="page" data-panel="search" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FEDERATED DISCOVERY</p>
+            <h1>Search SIP-01</h1>
+            <p class="muted">Query kind 39697 observations across your selected relays.</p>
+          </div>
+        </div>
+        <form id="search-form" class="search-form">
+          <label class="sr-only" for="search-query">Search query</label>
+          <input id="search-query" type="search" placeholder="Search pages, titles, domains… e.g. privacy site:github.com" autocomplete="off">
+          <button id="search-button" class="button button-primary" type="submit">Search network</button>
+        </form>
+        <p class="privacy-note">Your query is sent to each selected relay in a NIP-50 request. It is not published as a Nostr event.</p>
+        <div class="result-toolbar">
+          <span id="search-status" class="muted" aria-live="polite">Ready to search.</span>
+          <span id="search-relay-status" class="muted"></span>
+        </div>
+        <div id="search-results" class="results-list" aria-live="polite">
+          <div class="empty-state"><strong>Shared knowledge, many indexers.</strong><p>Run a search to retrieve published SIP-01 observations from your relay pool.</p></div>
+        </div>
+      </section>
+
+      <section id="page-crawlstr" class="page" data-panel="crawlstr" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">WEB OBSERVATION</p>
+            <h1>Crawlstr</h1>
+            <p class="muted">Independent web crawlers publishing signed SIP-01 kind 39697 observations.</p>
+          </div>
+          <span class="mode-pill">BROWSER NODE</span>
+        </div>
+        <article class="module-panel">
+          <div class="module-mark">C</div>
+          <div class="module-copy">
+            <h2>Crawlstr v3</h2>
+            <p>Manage crawl seeds and lists, control the browser crawler, and publish structured web observations into the shared Nostr index.</p>
+            <a class="button button-primary" href="https://crawlstr.shakespeare.wtf" target="_blank" rel="noopener noreferrer">Launch Crawlstr <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <div class="notice notice-info">
+          <strong>Keep the crawler active while it works.</strong>
+          <p>Browser tabs may be throttled or suspended in the background. For continuous crawling, use the existing headless Scrapling nodes on VPS or Umbrel.</p>
+        </div>
+      </section>
+
+      <section id="page-indexstr" class="page" data-panel="indexstr" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DISTRIBUTED INDEXING</p>
+            <h1>Indexstr</h1>
+            <p class="muted">Contribute independent indexing capacity to the shared SIP-01 network.</p>
+          </div>
+          <span class="mode-pill">BROWSER NODE</span>
+        </div>
+        <article class="module-panel">
+          <div class="module-mark module-mark-index">I</div>
+          <div class="module-copy">
+            <h2>Indexstr v3</h2>
+            <p>Use the browser indexer, import user link lists, inspect its local queue and publish observations under its device-local indexing identity.</p>
+            <a class="button button-primary" href="https://indexstr-v3.vercel.app" target="_blank" rel="noopener noreferrer">Launch Indexstr <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <div class="notice notice-info">
+          <strong>Device-local indexing identity.</strong>
+          <p>The hosted web app owns its own IndexedDB queue and per-device identity. Keep browser storage enabled. For work that must continue after the browser closes, use a headless node.</p>
+        </div>
+      </section>
+
+      <section id="page-discovery" class="page" data-panel="discovery" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">RELAY CAPABILITIES</p>
+            <h1>Relay discovery</h1>
+            <p class="muted">Inspect advertised relay metadata and identify SIP-01/NIP-50 support.</p>
+          </div>
+        </div>
+        <form id="inspect-form" class="search-form">
+          <label class="sr-only" for="inspect-relay-url">Relay WebSocket URL</label>
+          <input id="inspect-relay-url" type="url" placeholder="wss://relay.example" value="wss://relay-na1.metanomalist.com">
+          <button id="inspect-button" class="button button-primary" type="submit">Inspect NIP-11</button>
+        </form>
+        <p class="privacy-note">The browser requests the relay's HTTPS NIP-11 document. Some relays block cross-origin browser requests; use the Android inspector for those relays.</p>
+        <div id="inspect-result" class="results-list" aria-live="polite">
+          <div class="empty-state"><strong>Check before you connect.</strong><p>Enter a WebSocket relay URL to inspect its advertised NIPs and index capabilities.</p></div>
+        </div>
+      </section>
+
+      <section id="page-settings" class="page" data-panel="settings" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LOCAL CONFIGURATION</p>
+            <h1>Relay settings</h1>
+            <p class="muted">Manage the relay pool used for federated SIP-01 queries.</p>
+          </div>
+        </div>
+        <form id="relay-form" class="search-form">
+          <label class="sr-only" for="relay-url">Add relay URL</label>
+          <input id="relay-url" type="url" placeholder="wss://relay.example">
+          <button class="button button-primary" type="submit">Add relay</button>
+        </form>
+        <div id="relay-list" class="stack-list"></div>
+        <div class="notice notice-warning">
+          <strong>Privacy and key safety</strong>
+          <p>This PWA stores relay URLs in browser local storage. It does not ask for or store your nsec, private keys or signer credentials. NIP-50 search terms are visible to the relays receiving each request.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>SIP Network · Open protocol · Independent nodes</span>
+      <span>Powered by Nostr + SIP-01</span>
+    </footer>
+  </div>
+</body>
+</html>
