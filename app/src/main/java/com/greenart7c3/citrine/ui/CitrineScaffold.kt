@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
@@ -111,7 +113,9 @@ fun CitrineScaffold(
         val verticalPadding = (screenWidthDp - percentage)
         val homeViewModel: HomeViewModel = viewModel()
 
+        Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
+            modifier = Modifier.fillMaxSize(),
             navController = navController,
             startDestination = Route.Home.route,
         ) {
@@ -152,24 +156,15 @@ fun CitrineScaffold(
             }
 
             composable(Route.Crawlstr.route) {
-                SIPNetworkWebAppScreen(
-                    module = SIPNetworkModule.CRAWLSTR,
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
+                Box(modifier = Modifier.fillMaxSize().padding(padding))
             }
 
             composable(Route.Search.route) {
-                SIPNetworkWebAppScreen(
-                    module = SIPNetworkModule.SEARCH,
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
+                Box(modifier = Modifier.fillMaxSize().padding(padding))
             }
 
             composable(Route.Indexstr.route) {
-                SIPNetworkWebAppScreen(
-                    module = SIPNetworkModule.INDEXSTR,
-                    modifier = Modifier.fillMaxSize().padding(padding),
-                )
+                Box(modifier = Modifier.fillMaxSize().padding(padding))
             }
 
             composable(
@@ -429,6 +424,24 @@ fun CitrineScaffold(
                 )
             }
         }
+
+        // Keep each first-party WebView composed after its first visit. The
+        // NavHost route is only a navigation destination; leaving it no longer
+        // disposes the Crawlstr/Indexstr/0xSearchstr browser runtime.
+        val activeSIPModule = SIPNetworkModule.forRoute(destinationRoute)
+        SIPNetworkModule.values().forEach { module ->
+            val visible = activeSIPModule == module
+            SIPNetworkWebAppScreen(
+                module = module,
+                isVisible = visible,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .zIndex(if (visible) 1f else -1f)
+                    .alpha(if (visible) 1f else 0f),
+            )
+        }
         DisplayCrashMessages()
+        }
     }
 }
