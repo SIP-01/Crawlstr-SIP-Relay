@@ -126,7 +126,7 @@ fun CitrineScaffold(
                         },
                     )
                 }
-    
+
                 composable(Route.Home.route) {
                     HomeScreen(
                         modifier = Modifier
@@ -140,13 +140,13 @@ fun CitrineScaffold(
                         homeViewModel = homeViewModel,
                     )
                 }
-    
+
                 composable(Route.RelayInspector.route) {
                     RelayInspectorScreen(
                         modifier = Modifier.fillMaxSize().padding(padding),
                     )
                 }
-    
+
                 composable(Route.LocalIndex.route) {
                     val context = LocalContext.current
                     LocalSIP01IndexScreen(
@@ -154,19 +154,19 @@ fun CitrineScaffold(
                         modifier = Modifier.fillMaxSize().padding(padding),
                     )
                 }
-    
+
                 composable(Route.Crawlstr.route) {
                     Box(modifier = Modifier.fillMaxSize().padding(padding))
                 }
-    
+
                 composable(Route.Search.route) {
                     Box(modifier = Modifier.fillMaxSize().padding(padding))
                 }
-    
+
                 composable(Route.Indexstr.route) {
                     Box(modifier = Modifier.fillMaxSize().padding(padding))
                 }
-    
+
                 composable(
                     Route.Feed.route,
                     arguments = listOf(navArgument("kind") { type = NavType.IntType }),
@@ -175,7 +175,7 @@ fun CitrineScaffold(
                             val context = LocalContext.current
                             val database = AppDatabase.getDatabase(context)
                             val clipboard = LocalClipboard.current
-    
+
                             val pager = Pager(
                                 config = PagingConfig(
                                     pageSize = 20,
@@ -190,9 +190,9 @@ fun CitrineScaffold(
                                     )
                                 },
                             )
-    
+
                             val events = pager.flow.collectAsLazyPagingItems()
-    
+
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -202,7 +202,7 @@ fun CitrineScaffold(
                                     val event = events[index]
                                     event?.let { eventWithTags ->
                                         val event = eventWithTags.toEvent()
-    
+
                                         Card(
                                             modifier = Modifier
                                                 .padding(16.dp),
@@ -263,7 +263,7 @@ fun CitrineScaffold(
                                         }
                                     }
                                 }
-    
+
                                 events.apply {
                                     when (loadState.refresh) {
                                         is LoadState.Loading -> item {
@@ -280,7 +280,7 @@ fun CitrineScaffold(
                                         else -> { }
                                     }
                                 }
-    
+
                                 item {
                                     if (events.loadState.append is LoadState.Loading) {
                                         Box(
@@ -298,7 +298,7 @@ fun CitrineScaffold(
                         }
                     },
                 )
-    
+
                 composable(
                     Route.ContactsScreen.route,
                     arguments = listOf(navArgument("pubkey") { type = NavType.StringType }, navArgument("packageName") { type = NavType.StringType }),
@@ -316,7 +316,7 @@ fun CitrineScaffold(
                         }
                     },
                 )
-    
+
                 composable(Route.Settings.route) {
                     SettingsScreen(
                         modifier = Modifier
@@ -334,7 +334,7 @@ fun CitrineScaffold(
                         },
                     )
                 }
-    
+
                 val restartRelay: () -> Unit = {
                     val context = Citrine.instance
                     coroutineScope.launch(Dispatchers.IO) {
@@ -348,7 +348,7 @@ fun CitrineScaffold(
                     .fillMaxSize()
                     .padding(padding)
                     .padding(16.dp)
-    
+
                 composable(Route.RelayInfoSettings.route) {
                     RelayInfoSettingsScreen(modifier = subScreenModifier, onApplyChanges = restartRelay)
                 }
@@ -388,7 +388,7 @@ fun CitrineScaffold(
                 composable(Route.NsiteRelaysSettings.route) {
                     NsiteRelaysSettingsScreen(modifier = subScreenModifier)
                 }
-    
+
                 composable(Route.DatabaseInfo.route) {
                     val context = LocalContext.current
                     val viewModel = viewModel<DatabaseInfoViewModel>(
@@ -404,7 +404,7 @@ fun CitrineScaffold(
                         viewModel = viewModel,
                     )
                 }
-    
+
                 composable(Route.DownloadYourEventsUserScreen.route) {
                     DownloadYourEventsUserScreen(
                         modifier = Modifier
@@ -414,7 +414,7 @@ fun CitrineScaffold(
                         navController = navController,
                     )
                 }
-    
+
                 composable(Route.Rebroadcast.route) {
                     RebroadcastScreen(
                         modifier = Modifier
@@ -424,7 +424,7 @@ fun CitrineScaffold(
                     )
                 }
             }
-    
+
             // Keep each first-party WebView composed after its first visit. The
             // NavHost route is only a navigation destination; leaving it no longer
             // disposes the Crawlstr/Indexstr/0xSearchstr browser runtime.
