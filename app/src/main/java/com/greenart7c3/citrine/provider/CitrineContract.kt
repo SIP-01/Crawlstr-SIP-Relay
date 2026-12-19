@@ -2,8 +2,8 @@ package com.greenart7c3.citrine.provider
 
 import android.net.Uri
 import android.provider.BaseColumns
-import com.greenart7c3.citrine.BuildConfig
 import androidx.core.net.toUri
+import com.greenart7c3.citrine.BuildConfig
 
 /**
  * Contract class for Citrine Content Provider.
