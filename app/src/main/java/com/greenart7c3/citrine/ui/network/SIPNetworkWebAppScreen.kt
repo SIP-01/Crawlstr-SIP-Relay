@@ -2,6 +2,7 @@ package com.greenart7c3.citrine.ui.network
 
 import android.content.Intent
 import android.net.Uri
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -248,6 +249,14 @@ fun SIPNetworkWebAppScreen(
                 }
             },
             update = { view ->
+                view.isEnabled = isVisible
+                view.isClickable = isVisible
+                view.isFocusable = isVisible
+                view.importantForAccessibility = if (isVisible) {
+                    View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                } else {
+                    View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                }
                 if (webView !== view) webView = view
             },
         )
