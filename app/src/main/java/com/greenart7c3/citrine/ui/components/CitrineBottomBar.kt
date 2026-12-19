@@ -24,6 +24,7 @@ fun CitrineBottomBar(
 ) {
     val isBackBarRoute = destinationRoute.startsWith("Feed") ||
         destinationRoute == Route.DatabaseInfo.route ||
+        destinationRoute == Route.LocalIndex.route ||
         destinationRoute.startsWith("Contacts") ||
         destinationRoute == Route.DownloadYourEventsUserScreen.route ||
         destinationRoute in settingsSubRoutes
