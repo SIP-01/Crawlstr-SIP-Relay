@@ -2,6 +2,7 @@ package com.greenart7c3.citrine.provider
 
 import android.net.Uri
 import android.provider.BaseColumns
+import com.greenart7c3.citrine.BuildConfig
 import androidx.core.net.toUri
 
 /**
@@ -9,7 +10,7 @@ import androidx.core.net.toUri
  * Defines URIs and column names for accessing Nostr events and tags.
  */
 object CitrineContract {
-    const val AUTHORITY = "com.greenart7c3.citrine.provider"
+    const val AUTHORITY = BuildConfig.APPLICATION_ID + ".provider"
     private val BASE_URI = "content://$AUTHORITY".toUri()
 
     /**
