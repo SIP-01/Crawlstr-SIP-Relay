@@ -1,0 +1,42 @@
+name: SIP Network PWA
+
+on:
+  push:
+    paths:
+      - "pwa/**"
+      - ".github/workflows/pwa.yml"
+  pull_request:
+    paths:
+      - "pwa/**"
+      - ".github/workflows/pwa.yml"
+
+jobs:
+  validate:
+    name: Validate installable PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check pwa/app.js
+          node --check pwa/sw.js
+
+      - name: Validate manifest and local assets
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const manifest = JSON.parse(fs.readFileSync("pwa/manifest.webmanifest", "utf8"));
+          if (manifest.name !== "SIP Network") throw new Error("Unexpected PWA name");
+          if (manifest.display !== "standalone") throw new Error("PWA must use standalone display mode");
+          for (const icon of manifest.icons ?? []) {
+            const iconPath = path.join("pwa", icon.src.replace(/^\.\//, ""));
+            if (!fs.existsSync(iconPath)) throw new Error(`Missing PWA icon: ${iconPath}`);
+          }
+          for (const asset of ["index.html", "app.css", "app.js", "sw.js", "manifest.webmanifest", "icon.svg"]) {
+            if (!fs.existsSync(path.join("pwa", asset))) throw new Error(`Missing PWA asset: ${asset}`);
+          }
+          console.log("PWA manifest and shell assets are valid.");
+          NODE
