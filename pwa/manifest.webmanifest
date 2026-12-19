@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "SIP Network",
+  "short_name": "SIP Network",
+  "description": "One network. Independent nodes. Shared knowledge.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#071724",
+  "background_color": "#071724",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
