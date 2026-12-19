@@ -56,6 +56,7 @@ import com.greenart7c3.citrine.service.CustomWebSocketService
 import com.greenart7c3.citrine.service.LocalPreferences
 import com.greenart7c3.citrine.service.RelayAggregator
 import com.greenart7c3.citrine.ui.components.AddressRow
+import com.greenart7c3.citrine.ui.network.SIPNetworkHeader
 import com.greenart7c3.citrine.ui.components.AggregatorStatusCard
 import com.greenart7c3.citrine.ui.components.RelayInfo
 import com.greenart7c3.citrine.ui.dialogs.DeleteAllDialog
@@ -317,6 +318,7 @@ fun HomeScreen(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            SIPNetworkHeader()
             if (isUpgradingDatabase.value) {
                 CircularProgressIndicator()
                 Text(stringResource(R.string.upgrading_database))
