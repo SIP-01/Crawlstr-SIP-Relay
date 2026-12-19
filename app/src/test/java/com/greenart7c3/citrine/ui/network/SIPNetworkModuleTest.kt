@@ -25,7 +25,6 @@ class SIPNetworkModuleTest {
     fun rejectsMissingHost() {
         assertFalse(isTrustedSIPNetworkHost(SIPNetworkModule.INDEXSTR, null))
     }
-}
 
     @Test
     fun mapsTheThreeProductRoutesWithoutSubstitutingSearchEngines() {
