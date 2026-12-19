@@ -52,6 +52,7 @@ import com.greenart7c3.citrine.ui.components.DatabaseInfoViewModelFactory
 import com.greenart7c3.citrine.ui.components.EventSection
 import com.greenart7c3.citrine.ui.components.TagsSection
 import com.greenart7c3.citrine.ui.navigation.Route
+import com.greenart7c3.citrine.ui.network.LocalSIP01IndexScreen
 import com.greenart7c3.citrine.ui.network.SIPNetworkModule
 import com.greenart7c3.citrine.ui.network.SIPNetworkWebAppScreen
 import com.greenart7c3.citrine.ui.settings.AccessControlSettingsScreen
@@ -132,6 +133,14 @@ fun CitrineScaffold(
                     navController = navController,
                     storageHelper = storageHelper,
                     homeViewModel = homeViewModel,
+                )
+            }
+
+            composable(Route.LocalIndex.route) {
+                val context = LocalContext.current
+                LocalSIP01IndexScreen(
+                    database = AppDatabase.getDatabase(context),
+                    modifier = Modifier.fillMaxSize().padding(padding),
                 )
             }
 
