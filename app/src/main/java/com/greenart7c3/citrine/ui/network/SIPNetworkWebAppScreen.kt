@@ -122,7 +122,7 @@ fun SIPNetworkWebAppScreen(
 
         if (pageProgress in 1..99) {
             CircularProgressIndicator(
-                progress = { pageProgress / 100f },
+                progress = pageProgress / 100f,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
@@ -223,7 +223,6 @@ fun SIPNetworkWebAppScreen(
                             filePathCallback: ValueCallback<Array<Uri>>?,
                             fileChooserParams: FileChooserParams?,
                         ): Boolean {
-                            this@apply.let { /* retain the host WebView while the picker is open */ }
                             fileChooserCallback?.onReceiveValue(null)
                             fileChooserCallback = filePathCallback
                             return try {
