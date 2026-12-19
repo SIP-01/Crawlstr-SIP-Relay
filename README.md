@@ -15,7 +15,7 @@ The Android app provides five main destinations:
 - **Relay discovery** — inspect any supplied WebSocket relay URL through NIP-11, with advertised NIP-50 and SIP-01 capability detection.
 - **Settings** — relay access, retention, backup, Tor, peer replication and SIP-01 scope/relay configuration.
 
-The Crawlstr and Indexstr tabs currently open the first-party browser applications inside Android WebView. Their queues and signer identities remain owned by those web apps; Android background execution is not yet a durable native crawler/indexer. Keep this limitation explicit until native worker integration is implemented and verified. Search is 0xSearchstr (not Dsearch). The native relay itself remains a separate foreground service.
+The Crawlstr and Indexstr tabs host the actual first-party v3 applications inside dedicated Android WebViews. Each WebView is created lazily on first visit and remains composed while the user switches SIP Network destinations; navigation therefore no longer disposes the React application or invokes its crawler/indexer stop-on-unmount cleanup. Each app continues to own its IndexedDB queue and per-device signing identity. Search opens 0xSearchstr directly. Android can still throttle browser work when SIP Network itself is backgrounded or its process is killed; this change does not claim an always-on native crawler. Use the existing headless Scrapling node for unattended continuous crawling/indexing. The native relay remains its own foreground service.
 
 # SIP-01 support
 
