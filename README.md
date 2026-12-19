@@ -15,7 +15,7 @@ The Android app provides five main destinations:
 - **Relay discovery** — inspect any supplied WebSocket relay URL through NIP-11, with advertised NIP-50 and SIP-01 capability detection.
 - **Settings** — relay access, retention, backup, Tor, peer replication and SIP-01 scope/relay configuration.
 
-The browser modules run inside Android WebView with JavaScript and DOM storage enabled so their IndexedDB queues and per-device indexer keys remain available on the device. File selection is supported for importing user link lists. Their browser runtimes are subject to Android background throttling: keep a crawler screen active while it works, or use the existing headless Scrapling nodes for continuous operation. The native relay itself remains a separate foreground service.
+The Crawlstr and Indexstr tabs currently open the first-party browser applications inside Android WebView. Their queues and signer identities remain owned by those web apps; Android background execution is not yet a durable native crawler/indexer. Keep this limitation explicit until native worker integration is implemented and verified. Search is 0xSearchstr (not Dsearch). The native relay itself remains a separate foreground service.
 
 # SIP-01 support
 
