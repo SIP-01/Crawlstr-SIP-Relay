@@ -30,8 +30,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,7 +76,6 @@ fun SIPNetworkWebAppScreen(
         activeWebView?.goBack()
     }
 
-    key(module) {
     Column(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -241,5 +240,17 @@ fun SIPNetworkWebAppScreen(
         )
     }
 
+    DisposableEffect(activeWebView) {
+        onDispose {
+            activeWebView?.let { view ->
+                fileChooserCallback?.onReceiveValue(null)
+                fileChooserCallback = null
+                view.stopLoading()
+                view.webChromeClient = null
+                view.webViewClient = WebViewClient()
+                view.destroy()
+            }
+        }
+    }
 }
 }
