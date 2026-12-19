@@ -8,10 +8,11 @@ A fork of [Citrine](https://github.com/greenart7c3/Citrine) that brings the nati
 
 The Android app provides five main destinations:
 
-- **Node** — operate the local Nostr relay, view local/Wi-Fi/Tor addresses and inspect actual local SIP-01 index counts.
+- **Node** — operate the local Nostr relay, view local/Wi-Fi/Tor addresses and inspect actual local SIP-01 index counts. Open the **Local SIP-01 index** to search recent documents in the native Room database.
 - **Crawlstr** — the live [Crawlstr v3 browser node](https://crawlstr.shakespeare.wtf), including local link lists, file import and signed kind 39697 publishing.
 - **Indexstr** — the live [Indexstr v3 distributed indexing network](https://indexstr-v3.vercel.app), including its browser queue, deterministic sharding and indexing workflows.
 - **Search** — [0xSearchstr](https://0xSearchstr.shakespeare.wtf), federated search over SIP-01 and public web providers.
+- **Relay discovery** — inspect any supplied WebSocket relay URL through NIP-11, with advertised NIP-50 and SIP-01 capability detection.
 - **Settings** — relay access, retention, backup, Tor, peer replication and SIP-01 scope/relay configuration.
 
 The browser modules run inside Android WebView with JavaScript and DOM storage enabled so their IndexedDB queues and per-device indexer keys remain available on the device. File selection is supported for importing user link lists. Their browser runtimes are subject to Android background throttling: keep a crawler screen active while it works, or use the existing headless Scrapling nodes for continuous operation. The native relay itself remains a separate foreground service.
