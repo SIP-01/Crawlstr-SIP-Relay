@@ -1,6 +1,8 @@
 package com.greenart7c3.citrine.ui.network
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,5 +24,16 @@ class SIPNetworkModuleTest {
     @Test
     fun rejectsMissingHost() {
         assertFalse(isTrustedSIPNetworkHost(SIPNetworkModule.INDEXSTR, null))
+    }
+}
+
+    @Test
+    fun mapsTheThreeProductRoutesWithoutSubstitutingSearchEngines() {
+        assertEquals(SIPNetworkModule.CRAWLSTR, SIPNetworkModule.forRoute("Crawlstr"))
+        assertEquals(SIPNetworkModule.INDEXSTR, SIPNetworkModule.forRoute("Indexstr"))
+        assertEquals(SIPNetworkModule.SEARCH, SIPNetworkModule.forRoute("Search"))
+        assertNull(SIPNetworkModule.forRoute("Dsearch"))
+        assertEquals("0xSearchstr", SIPNetworkModule.SEARCH.title)
+        assertEquals("https://0xSearchstr.shakespeare.wtf", SIPNetworkModule.SEARCH.url)
     }
 }
