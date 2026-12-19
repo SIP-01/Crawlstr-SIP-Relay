@@ -9,6 +9,7 @@ class SIPNetworkModuleTest {
     fun acceptsOnlyTheConfiguredModuleHost() {
         assertTrue(isTrustedSIPNetworkHost(SIPNetworkModule.CRAWLSTR, "crawlstr.shakespeare.wtf"))
         assertTrue(isTrustedSIPNetworkHost(SIPNetworkModule.INDEXSTR, "indexstr-v3.vercel.app"))
+        assertTrue(isTrustedSIPNetworkHost(SIPNetworkModule.SEARCH, "0xsearchstr.shakespeare.wtf"))
         assertFalse(isTrustedSIPNetworkHost(SIPNetworkModule.CRAWLSTR, "crawlstr.shakespeare.wtf.attacker.invalid"))
         assertFalse(isTrustedSIPNetworkHost(SIPNetworkModule.INDEXSTR, "attacker.invalid"))
     }
