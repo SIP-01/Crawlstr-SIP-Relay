@@ -71,9 +71,12 @@ jobs:
           grep -Fq "$EXPECTED_ID.permission.WRITE_EVENTS" <<< "$MANIFEST"
           grep -Fq 'android:name="com.greenart7c3.citrine.Citrine"' <<< "$MANIFEST"
           grep -Fq 'android:name="com.greenart7c3.citrine.MainActivity"' <<< "$MANIFEST"
+          grep -Fq 'android:name="com.greenart7c3.citrine.service.ClipboardReceiver"' <<< "$MANIFEST"
           grep -Fq 'android:name="com.greenart7c3.citrine.service.WebSocketServerService"' <<< "$MANIFEST"
+          grep -Fq 'android:name="com.greenart7c3.citrine.service.PokeyReceiver"' <<< "$MANIFEST"
+          grep -Fq 'android:name="com.greenart7c3.citrine.service.BootBroadcastReceiver"' <<< "$MANIFEST"
           grep -Fq 'android:name="com.greenart7c3.citrine.provider.CitrineContentProvider"' <<< "$MANIFEST"
-          if grep -Fq "com.greenart7c3.citrine.provider" <<< "$MANIFEST"; then
+          if grep -Fq 'android:authorities="com.greenart7c3.citrine.provider"' <<< "$MANIFEST"; then
             echo "SIP Network still claims Citrine's content provider authority."
             exit 1
           fi
@@ -83,10 +86,6 @@ jobs:
           fi
           if grep -Fq 'android:name=".MainActivity"' <<< "$MANIFEST"; then
             echo "SIP Network has an unresolved relative activity class name."
-            exit 1
-          fi
-          if grep -Fq "com.greenart7c3.citrine.provider" <<< "$MANIFEST"; then
-            echo "SIP Network still claims Citrine's content provider authority."
             exit 1
           fi
           if grep -Fq "com.greenart7c3.citrine.permission." <<< "$MANIFEST"; then
