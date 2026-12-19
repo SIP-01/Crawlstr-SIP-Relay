@@ -145,7 +145,6 @@ fun SIPNetworkWebAppScreen(
                 .weight(1f),
             factory = {
                 WebView(context).apply {
-                    webView = this
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.databaseEnabled = true
@@ -260,7 +259,6 @@ fun SIPNetworkWebAppScreen(
                 view.webViewClient = WebViewClient()
                 (view.parent as? ViewGroup)?.removeView(view)
                 view.destroy()
-                if (webView === view) webView = null
             }
         }
     }
