@@ -9,10 +9,14 @@ SIP Network is the mobile-first operator app for the SIP-01 ecosystem. It brings
 - SIP Network launcher identity and product header.
 - Native dashboard backed by the existing relay lifecycle and database.
 - Live local SIP-01 metrics from Room: indexed observations, distinct URLs and contributing indexer pubkeys.
-- Five-tab navigation: Node, Crawlstr, Indexstr, Search and Settings.
+- Five-tab navigation: Node, Crawlstr, Indexstr, Search and Settings, with native Local SIP-01 Index and Relay Discovery drill-down screens.
 - First-party Crawlstr v3, Indexstr v3 and 0xSearchstr sites opened inside an Android WebView with JavaScript, DOM storage, IndexedDB support, file selection and in-app back/forward/reload controls.
 - Main-frame navigation is restricted to the configured first-party origin; external links are handed to Android.
 - Existing native SIP-01 replication settings and sync status remain in place.
+- Native local index document browser with Room-backed search over stored observations.
+- Native NIP-11 relay inspector with endpoint validation, bounded response size, timeout and NIP-50/SIP-01 capability detection.
+- API-specific adaptive launcher icons for Android 8+ and themed monochrome icon for Android 13+.
+- Debug APK built and uploaded by the Android CI workflow.
 
 The web modules are the actual hosted browser applications, not copied mock screens. Their device-local browser queues and indexer identities remain owned by those apps. Android browser execution is not advertised as an always-on background crawler.
 
@@ -48,7 +52,7 @@ Keep the existing package ID, database schema and relay protocol stable during t
 - [x] Add reactive local SIP-01 index metrics.
 - [x] Browse/search locally stored SIP-01 documents.
 - [x] Inspect user-supplied relays through NIP-11 and detect advertised NIP-50/SIP-01.
-- [ ] Baseline Android unit tests and debug APK build verified in CI.
+- [x] Android unit tests, ktlint, Android Lint and debug APK build verified in CI.
 
 ### Phase 2 — native relay operator experience
 - Node overview, connection diagnostics, relay settings and safe exposure modes.
@@ -67,9 +71,11 @@ Keep the existing package ID, database schema and relay protocol stable during t
 - Peer trust/evidence presentation and network health diagnostics.
 
 ### Phase 5 — PWA and release
-- Installable PWA with offline support and honest browser runtime limits.
-- Shared API contracts with Android and headless nodes.
-- CI, automated tests, APK signing/release pipeline, privacy/security review and operator documentation.
+- [x] Installable PWA with offline shell caching and honest browser runtime limits.
+- [x] PWA syntax, manifest, icon, DOM-binding and route validation in CI.
+- [x] Android lint, unit tests and debug APK build/upload in CI.
+- [ ] Shared API contracts with Android and headless nodes.
+- [ ] Production release signing pipeline, privacy/security review and operator documentation.
 
 ## Acceptance gates
 
@@ -80,4 +86,4 @@ Keep the existing package ID, database schema and relay protocol stable during t
 - Relay exposure is reported as local, LAN, Tor or public only when verified.
 - Crawl jobs respect configured scope, robots policy and rate limits.
 - PWA offline state and queue are observable; no promise of persistent browser background work.
-- Release APK is reproducible in CI; signing keys remain outside the repository.
+- Debug APK is reproducibly built and uploaded by CI; production release signing keys remain outside the repository.
