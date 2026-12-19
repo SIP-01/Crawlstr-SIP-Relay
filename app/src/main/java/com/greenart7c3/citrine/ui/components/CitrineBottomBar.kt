@@ -61,7 +61,15 @@ fun CitrineBottomBar(
                                 it.route,
                             )
                         },
-                        label = { Text(it.route) },
+                        label = {
+                            Text(
+                                if (it == Route.Home) {
+                                    stringResource(R.string.module_node)
+                                } else {
+                                    it.route
+                                },
+                            )
+                        },
                     )
                 }
             }
