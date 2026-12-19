@@ -131,6 +131,12 @@ interface WebIndexDao {
     @Query("SELECT COUNT(*) FROM WebIndexEntity")
     fun countFlow(): Flow<Long>
 
+    @Query("SELECT COUNT(DISTINCT dTag) FROM WebIndexEntity")
+    fun distinctUrlCountFlow(): Flow<Long>
+
+    @Query("SELECT COUNT(DISTINCT pubkey) FROM EventEntity WHERE kind = 39697")
+    fun distinctIndexerCountFlow(): Flow<Long>
+
     @Query("SELECT COUNT(*) FROM WebIndexEntity")
     suspend fun count(): Long
 
