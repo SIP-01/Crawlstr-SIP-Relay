@@ -24,6 +24,7 @@ private fun titleResForRoute(destinationRoute: String): Int? = when {
     destinationRoute == Route.Crawlstr.route -> R.string.module_crawlstr
     destinationRoute == Route.Search.route -> R.string.module_search
     destinationRoute == Route.LocalIndex.route -> R.string.local_index_title
+    destinationRoute == Route.RelayInspector.route -> R.string.relay_inspector_title
     destinationRoute == Route.Indexstr.route -> R.string.module_indexstr
     destinationRoute == Route.DatabaseInfo.route -> R.string.database
     destinationRoute.startsWith("Contacts") -> R.string.restore_follows
