@@ -14,7 +14,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.greenart7c3.citrine"
+        applicationId = "online.0xprivacy.sipnetwork"
         minSdk = 26
         targetSdk = 36
         versionCode = 61
