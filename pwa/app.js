@@ -66,7 +66,7 @@ function updateConnectionState() {
   const online = navigator.onLine;
   const badge = byId("connection-state");
   badge.dataset.state = online ? "online" : "offline";
-  badge.textContent = online ? "Online" : "Offline";
+  badge.textContent = online ? "Browser online" : "Offline";
 }
 
 function renderRelayLists() {
@@ -156,6 +156,7 @@ function extractObservation(event) {
     description: typeof content.description === "string" ? content.description : "",
     source,
     pubkey: event.pubkey || "",
+    indexers: new Set(event.pubkey ? [event.pubkey] : []),
     createdAt: Number(event.created_at) || 0,
     relays: new Set(),
   };
@@ -229,9 +230,14 @@ function mergeObservations(observations) {
     const key = item.dTag || item.url || item.id;
     const existing = merged.get(key);
     if (!existing) {
-      merged.set(key, { ...item, relays: new Set(item.relays) });
+      merged.set(key, {
+        ...item,
+        relays: new Set(item.relays),
+        indexers: new Set(item.indexers),
+      });
     } else {
       item.relays.forEach((relay) => existing.relays.add(relay));
+      item.indexers.forEach((pubkey) => existing.indexers.add(pubkey));
       if (!existing.title && item.title) existing.title = item.title;
       if (!existing.description && item.description) existing.description = item.description;
       if (item.createdAt > existing.createdAt) existing.createdAt = item.createdAt;
@@ -271,9 +277,11 @@ function renderSearchResults(items) {
       : "Unknown observation time";
     const source = document.createElement("span");
     source.textContent = item.source || "Source not specified";
+    const indexerCount = document.createElement("span");
+    indexerCount.textContent = `Observed by ${item.indexers.size} indexer(s)`;
     const relayCount = document.createElement("span");
     relayCount.textContent = `Seen on ${item.relays.size} relay(s)`;
-    meta.append(date, source, relayCount);
+    meta.append(date, source, indexerCount, relayCount);
 
     card.append(title, link, description, meta);
     root.append(card);
