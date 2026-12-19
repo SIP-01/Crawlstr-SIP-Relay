@@ -1,8 +1,20 @@
-# SIP Network — full application build plan
+# SIP Network — full application build
 
 ## Product outcome
 
 SIP Network is the mobile-first operator app for the SIP-01 ecosystem. It brings the Android relay, Crawlstr, Indexstr, peer replication and network discovery into one coherent product. The Android app is the persistent node runtime; the PWA is the browser-based companion and lightweight node.
+
+## Implemented in the current Android branch
+
+- SIP Network launcher identity and product header.
+- Native dashboard backed by the existing relay lifecycle and database.
+- Live local SIP-01 metrics from Room: indexed observations, distinct URLs and contributing indexer pubkeys.
+- Five-tab navigation: Node, Crawlstr, Indexstr, Search and Settings.
+- First-party Crawlstr v3, Indexstr v3 and 0xSearchstr sites opened inside an Android WebView with JavaScript, DOM storage, IndexedDB support, file selection and in-app back/forward/reload controls.
+- Main-frame navigation is restricted to the configured first-party origin; external links are handed to Android.
+- Existing native SIP-01 replication settings and sync status remain in place.
+
+The web modules are the actual hosted browser applications, not copied mock screens. Their device-local browser queues and indexer identities remain owned by those apps. Android browser execution is not advertised as an always-on background crawler.
 
 ## Existing foundation (preserve, do not rewrite)
 
@@ -30,10 +42,11 @@ Keep the existing package ID, database schema and relay protocol stable during t
 ## Delivery sequence
 
 ### Phase 1 — app foundation
-- SIP Network product identity and navigation shell.
-- Preserve the existing relay lifecycle and database.
-- Establish module boundaries and shared protocol fixtures.
-- Baseline Android unit tests and debug APK build.
+- [x] SIP Network product identity and navigation shell.
+- [x] Preserve the existing relay lifecycle and database.
+- [x] Add Crawlstr, Indexstr and 0xSearchstr browser module entry points.
+- [x] Add reactive local SIP-01 index metrics.
+- [ ] Baseline Android unit tests and debug APK build verified in CI.
 
 ### Phase 2 — native relay operator experience
 - Node overview, connection diagnostics, relay settings and safe exposure modes.
@@ -41,9 +54,11 @@ Keep the existing package ID, database schema and relay protocol stable during t
 - Accessibility, responsive layouts and German/English strings.
 
 ### Phase 3 — Crawlstr and Indexstr
-- Integrate browser-compatible engines and headless node APIs.
-- Seed/file ingestion, tags, crawl scheduling, indexing and search.
-- Offline queue, retries and signed SIP-01 publication.
+- [x] Integrate the live browser applications through the Android WebView runtime.
+- [x] Preserve the web apps' device-local queues, indexer identity and file-import flows.
+- [ ] Add authenticated management/observation APIs for remote Scrapling nodes.
+- [ ] Add native crawl/index job monitoring and a shared cross-module outbox.
+- [ ] Add Android/PWA end-to-end conformance tests for signed SIP-01 publication.
 
 ### Phase 4 — network federation
 - Relay discovery, NIP-11/NIP-66 evidence, NIP-77 sync and capability directory.
