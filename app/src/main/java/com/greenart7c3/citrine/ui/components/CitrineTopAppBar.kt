@@ -22,6 +22,7 @@ fun CitrineTopAppBar(
 private fun titleResForRoute(destinationRoute: String): Int? = when {
     destinationRoute.startsWith("Feed") -> R.string.feed
     destinationRoute == Route.Crawlstr.route -> R.string.module_crawlstr
+    destinationRoute == Route.Search.route -> R.string.module_search
     destinationRoute == Route.Indexstr.route -> R.string.module_indexstr
     destinationRoute == Route.DatabaseInfo.route -> R.string.database
     destinationRoute.startsWith("Contacts") -> R.string.restore_follows
