@@ -1,6 +1,8 @@
 const DEFAULT_RELAYS = [
-  "wss://relay-na1.metanomalist.com",
-  "wss://relay.damus.io",
+  "wss://relay.nostr.band",
+  "wss://relay.ditto.pub",
+  "wss://relay.noswhere.com",
+  "wss://relay.primal.net",
 ];
 const RELAY_STORAGE_KEY = "sip-network-relays-v1";
 const SEARCH_TIMEOUT_MS = 7000;
