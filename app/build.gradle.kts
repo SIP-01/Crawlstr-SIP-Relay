@@ -14,7 +14,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "online.0xprivacy.sipnetwork"
+        applicationId = "online.oxprivacy.sipnetwork"
         minSdk = 26
         targetSdk = 36
         versionCode = 61
