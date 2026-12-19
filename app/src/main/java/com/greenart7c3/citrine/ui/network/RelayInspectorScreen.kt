@@ -223,7 +223,7 @@ private suspend fun inspectRelay(input: String): RelayInformation = withContext(
             pubkey = json.optString("pubkey").takeIf { it.isNotBlank() && it != "null" },
             contact = json.optString("contact").takeIf { it.isNotBlank() && it != "null" },
             supportedNips = nips,
-            hasNip50 = 50 in nips,
+            hasNip50 = 50 in nips || indexCapabilities?.optBoolean("nip50", false) == true,
             hasSip01 = indexCapabilities?.optBoolean("sip01", false) == true ||
                 indexCapabilities?.has("document_kinds") == true,
         )
