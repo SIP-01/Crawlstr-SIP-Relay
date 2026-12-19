@@ -156,39 +156,41 @@ fun SIPNetworkWebAppScreen(
             )
         }
 
-        if (hasBeenOpened) {
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                factory = {
-                    WebView(context).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        settings.databaseEnabled = true
-                        settings.loadsImagesAutomatically = true
-                        settings.javaScriptCanOpenWindowsAutomatically = false
-                        settings.setSupportMultipleWindows(false)
-                        settings.allowFileAccess = false
-                        settings.allowContentAccess = true
-                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                        settings.cacheMode = WebSettings.LOAD_DEFAULT
-                        settings.safeBrowsingEnabled = true
-                        CookieManager.getInstance().setAcceptCookie(true)
-                        CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+        Column(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            if (hasBeenOpened) {
+                AndroidView(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    factory = {
+                        WebView(context).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.databaseEnabled = true
+                            settings.loadsImagesAutomatically = true
+                            settings.javaScriptCanOpenWindowsAutomatically = false
+                            settings.setSupportMultipleWindows(false)
+                            settings.allowFileAccess = false
+                            settings.allowContentAccess = true
+                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                            settings.cacheMode = WebSettings.LOAD_DEFAULT
+                            settings.safeBrowsingEnabled = true
+                            CookieManager.getInstance().setAcceptCookie(true)
+                            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
     
-                        webViewClient = object : WebViewClient() {
-                            override fun shouldOverrideUrlLoading(
-                                view: WebView?,
-                                request: WebResourceRequest?,
-                            ): Boolean {
-                                val uri = request?.url ?: return true
-                                if (!request.isForMainFrame) return false
-                                if (uri.scheme.equals("https", ignoreCase = true) &&
-                                    isTrustedSIPNetworkHost(module, uri.host)
-                                ) {
-                                    return false
-                                }
+                            webViewClient = object : WebViewClient() {
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                ): Boolean {
+                                    val uri = request?.url ?: return true
+                                    if (!request.isForMainFrame) return false
+                                    if (uri.scheme.equals("https", ignoreCase = true) &&
+                                        isTrustedSIPNetworkHost(module, uri.host)
+                                    ) {
+                                        return false
+                                    }
+        }
                                 if (uri.scheme.equals("https", ignoreCase = true) ||
                                     uri.scheme.equals("http", ignoreCase = true) ||
                                     uri.scheme.equals("mailto", ignoreCase = true) ||
@@ -200,16 +202,16 @@ fun SIPNetworkWebAppScreen(
                                 }
                                 return true
                             }
-    
+
                             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                                 pageError = null
                                 pageProgress = 1
                             }
-    
+
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 pageProgress = 100
                             }
-    
+
                             override fun onReceivedError(
                                 view: WebView?,
                                 request: WebResourceRequest?,
@@ -220,12 +222,12 @@ fun SIPNetworkWebAppScreen(
                                 }
                             }
                         }
-    
+
                         webChromeClient = object : WebChromeClient() {
                             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                 pageProgress = newProgress
                             }
-    
+
                             override fun onShowFileChooser(
                                 webView: WebView?,
                                 filePathCallback: ValueCallback<Array<Uri>>?,
@@ -248,7 +250,7 @@ fun SIPNetworkWebAppScreen(
                                 }
                             }
                         }
-    
+
                         loadUrl(module.url)
                     }
                 },
