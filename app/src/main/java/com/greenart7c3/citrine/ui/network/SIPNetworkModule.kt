@@ -37,9 +37,4 @@ enum class SIPNetworkModule(
 }
 
 /** Only the exact first-party host for a module is allowed to remain in its WebView. */
-fun isTrustedSIPNetworkHost(
-    module: SIPNetworkModule,
-    host: String?,
-): Boolean {
-    return host?.equals(module.host, ignoreCase = true) == true
-}
+fun isTrustedSIPNetworkHost(module: SIPNetworkModule, host: String?): Boolean = host?.equals(module.host, ignoreCase = true) == true
