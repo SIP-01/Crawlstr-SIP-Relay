@@ -7,8 +7,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.MaterialTheme
@@ -115,6 +118,12 @@ fun HomeScreen(
         var saveToPreferences by remember { mutableStateOf(false) }
 
         val database = AppDatabase.getDatabase(context)
+        val indexedObservations by database.webIndexDao().countFlow()
+            .collectAsStateWithLifecycle(initialValue = 0L)
+        val uniqueIndexedUrls by database.webIndexDao().distinctUrlCountFlow()
+            .collectAsStateWithLifecycle(initialValue = 0L)
+        val contributingIndexers by database.webIndexDao().distinctIndexerCountFlow()
+            .collectAsStateWithLifecycle(initialValue = 0L)
         val launcher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.StartActivityForResult(),
             onResult = { result ->
@@ -319,6 +328,38 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             SIPNetworkHeader()
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "LOCAL SIP-01 INDEX",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column {
+                            Text("$indexedObservations", style = MaterialTheme.typography.headlineSmall)
+                            Text("Observations", style = MaterialTheme.typography.labelSmall)
+                        }
+                        Column {
+                            Text("$uniqueIndexedUrls", style = MaterialTheme.typography.headlineSmall)
+                            Text("Unique URLs", style = MaterialTheme.typography.labelSmall)
+                        }
+                        Column {
+                            Text("$contributingIndexers", style = MaterialTheme.typography.headlineSmall)
+                            Text("Indexers", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
             if (isUpgradingDatabase.value) {
                 CircularProgressIndicator()
                 Text(stringResource(R.string.upgrading_database))
