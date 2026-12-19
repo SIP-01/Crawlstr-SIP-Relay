@@ -6,6 +6,7 @@
     <string name="module_crawlstr">Crawlstr</string>
     <string name="module_indexstr">Indexstr</string>
     <string name="module_search">Search</string>
+    <string name="module_0xsearchstr">0xSearchstr</string>
     <string name="local_index_title">Local SIP-01 index</string>
     <string name="relay_inspector_title">Relay discovery</string>
     <string name="no_follow_list_found">No follow list found</string>
