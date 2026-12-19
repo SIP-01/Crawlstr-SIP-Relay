@@ -53,6 +53,7 @@ import com.greenart7c3.citrine.ui.components.EventSection
 import com.greenart7c3.citrine.ui.components.TagsSection
 import com.greenart7c3.citrine.ui.navigation.Route
 import com.greenart7c3.citrine.ui.network.LocalSIP01IndexScreen
+import com.greenart7c3.citrine.ui.network.RelayInspectorScreen
 import com.greenart7c3.citrine.ui.network.SIPNetworkModule
 import com.greenart7c3.citrine.ui.network.SIPNetworkWebAppScreen
 import com.greenart7c3.citrine.ui.settings.AccessControlSettingsScreen
@@ -133,6 +134,12 @@ fun CitrineScaffold(
                     navController = navController,
                     storageHelper = storageHelper,
                     homeViewModel = homeViewModel,
+                )
+            }
+
+            composable(Route.RelayInspector.route) {
+                RelayInspectorScreen(
+                    modifier = Modifier.fillMaxSize().padding(padding),
                 )
             }
 
