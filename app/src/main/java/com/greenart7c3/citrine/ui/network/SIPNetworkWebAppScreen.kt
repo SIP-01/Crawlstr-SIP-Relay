@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.view.ViewGroup
 import android.webkit.CookieManager
-import android.webkit.SafeBrowsingResponse
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -200,15 +199,6 @@ fun SIPNetworkWebAppScreen(
                             if (request?.isForMainFrame == true) {
                                 pageError = error?.description?.toString() ?: "The service could not be loaded."
                             }
-                        }
-
-                        override fun onSafeBrowsingHit(
-                            view: WebView?,
-                            request: WebResourceRequest?,
-                            threatType: Int,
-                            callback: SafeBrowsingResponse?,
-                        ) {
-                            callback?.backToSafety(true)
                         }
                     }
 
