@@ -372,7 +372,7 @@ async function inspectNip11(value) {
     software: typeof info.software === "string" ? info.software : "",
     version: typeof info.version === "string" ? info.version : "",
     supportedNips: nips,
-    hasNip50: nips.includes(50),
+    hasNip50: nips.includes(50) || info.uncaged_index?.nip50 === true,
     hasSip01: info.uncaged_index?.sip01 === true || Array.isArray(info.uncaged_index?.document_kinds),
   };
 }
