@@ -2,7 +2,6 @@ package com.greenart7c3.citrine.ui.network
 
 import android.content.Intent
 import android.net.Uri
-import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -31,10 +30,14 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -241,17 +244,22 @@ fun SIPNetworkWebAppScreen(
         )
     }
 
-    DisposableEffect(activeWebView) {
-        onDispose {
-            activeWebView?.let { view ->
-                fileChooserCallback?.onReceiveValue(null)
-                fileChooserCallback = null
-                view.stopLoading()
-                view.webChromeClient = null
-                view.webViewClient = WebViewClient()
-                (view.parent as? ViewGroup)?.removeView(view)
-                view.destroy()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(activeWebView, lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> activeWebView?.onPause()
+                Lifecycle.Event.ON_RESUME -> activeWebView?.onResume()
+                else -> Unit
             }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            // Navigation between destinations must not destroy the browser profile or
+            // terminate the web application's in-memory queue. The view is retained
+            // by the screen owner and destroyed only when the activity is destroyed.
+            activeWebView?.onPause()
         }
     }
 }
