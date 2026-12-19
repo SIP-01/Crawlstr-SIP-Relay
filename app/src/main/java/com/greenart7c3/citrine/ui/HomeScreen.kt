@@ -367,6 +367,12 @@ fun HomeScreen(
                         Sip01SyncPhase.LISTENING -> "Listening"
                         Sip01SyncPhase.PAUSED -> "Paused"
                     }
+                    TextButton(
+                        onClick = { navController.navigate(Route.LocalIndex.route) },
+                        modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                        Text("Browse local index")
+                    }
                     Text(
                         text = if (sip01SyncStatus.enabled) {
                             "Replication: $syncPhaseLabel · ${sip01SyncStatus.relaysConnected}/${sip01SyncStatus.relaysConfigured} peers · ${sip01SyncStatus.eventsReceived} received"
