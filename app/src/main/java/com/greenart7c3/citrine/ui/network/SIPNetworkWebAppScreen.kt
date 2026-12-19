@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,9 +47,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 fun SIPNetworkWebAppScreen(
     module: SIPNetworkModule,
     modifier: Modifier = Modifier,
+    isVisible: Boolean = true,
 ) {
     val context = LocalContext.current
     var webView by remember(module) { mutableStateOf<WebView?>(null) }
+    var hasBeenOpened by remember(module) { mutableStateOf(false) }
+    LaunchedEffect(isVisible) {
+        if (isVisible) hasBeenOpened = true
+    }
     var pageProgress by remember(module) { mutableIntStateOf(0) }
     var pageError by remember(module) { mutableStateOf<String?>(null) }
     var fileChooserCallback by remember(module) { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
@@ -72,7 +78,7 @@ fun SIPNetworkWebAppScreen(
     }
 
     val activeWebView = webView
-    BackHandler(enabled = activeWebView?.canGoBack() == true) {
+    BackHandler(enabled = isVisible && activeWebView?.canGoBack() == true) {
         activeWebView?.goBack()
     }
 
@@ -87,6 +93,12 @@ fun SIPNetworkWebAppScreen(
                 module.runtimeNote,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "This session stays mounted while you switch SIP Network tabs. Android may still throttle background work when the app itself is in the background.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 4.dp),
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -139,6 +151,7 @@ fun SIPNetworkWebAppScreen(
             )
         }
 
+        if (hasBeenOpened) {
         AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
@@ -238,6 +251,18 @@ fun SIPNetworkWebAppScreen(
                 if (webView !== view) webView = view
             },
         )
+        } else {
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "Open this tab to start " + module.title + ".",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 
     DisposableEffect(activeWebView) {
