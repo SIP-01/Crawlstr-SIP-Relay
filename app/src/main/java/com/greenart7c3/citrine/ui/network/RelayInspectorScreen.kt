@@ -22,16 +22,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.net.HttpURLConnection
+import java.net.URI
+import java.net.URL
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
-private const val MAX_NIP11_BYTES = 1024 * 1024
+private const val MAX_NIP11_CHARS = 1024 * 1024
 
 private data class RelayInformation(
     val endpoint: String,
@@ -158,25 +159,25 @@ private fun InfoLine(
     }
 }
 
-private suspend fun inspectRelay(input: String): RelayInformation = withContext(Dispatchers.IO) {
-    val parsed = android.net.Uri.parse(input.trim())
-    val scheme = parsed.scheme?.lowercase()
-    val httpScheme = when (scheme) {
+internal fun nip11HttpEndpoint(input: String): String {
+    require(input.length <= 2048) { "Relay URL is too long." }
+    val parsed = runCatching { URI(input.trim()) }
+        .getOrElse { throw IllegalArgumentException("Enter a valid relay URL.") }
+    val httpScheme = when (parsed.scheme?.lowercase()) {
         "wss", "https" -> "https"
         "ws", "http" -> "http"
         else -> throw IllegalArgumentException("Use a ws://, wss://, http:// or https:// relay URL.")
     }
-    if (parsed.host.isNullOrBlank()) {
-        throw IllegalArgumentException("Enter a valid relay hostname.")
+    if (parsed.host.isNullOrBlank() || parsed.rawUserInfo != null) {
+        throw IllegalArgumentException("Enter a valid relay hostname without embedded credentials.")
     }
+    val authority = parsed.rawAuthority
+        ?: throw IllegalArgumentException("Enter a valid relay hostname.")
+    return "$httpScheme://$authority${parsed.rawPath.orEmpty()}".trimEnd('/')
+}
 
-    val endpoint = parsed.buildUpon()
-        .scheme(httpScheme)
-        .clearQuery()
-        .fragment(null)
-        .build()
-        .toString()
-        .trimEnd('/')
+private suspend fun inspectRelay(input: String): RelayInformation = withContext(Dispatchers.IO) {
+    val endpoint = nip11HttpEndpoint(input)
     val connection = URL(endpoint).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "GET"
@@ -197,7 +198,7 @@ private suspend fun inspectRelay(input: String): RelayInformation = withContext(
             while (true) {
                 val count = reader.read(buffer)
                 if (count < 0) break
-                if (output.length + count > MAX_NIP11_BYTES) {
+                if (output.length + count > MAX_NIP11_CHARS) {
                     throw IllegalStateException("NIP-11 response exceeds the 1 MB safety limit.")
                 }
                 output.append(buffer, 0, count)
