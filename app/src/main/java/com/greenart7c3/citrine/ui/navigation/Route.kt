@@ -44,6 +44,12 @@ sealed class Route(
         selectedIcon = Icons.Default.Cloud,
     )
 
+    data object RelayInspector : Route(
+        route = "RelayInspector",
+        icon = Icons.Outlined.Search,
+        selectedIcon = Icons.Default.Search,
+    )
+
     data object LocalIndex : Route(
         route = "LocalIndex",
         icon = Icons.Outlined.Search,
