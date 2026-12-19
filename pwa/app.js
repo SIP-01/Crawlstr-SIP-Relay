@@ -50,7 +50,7 @@ function saveRelays() {
   renderRelayLists();
 }
 
-function showPage(page) {
+function showPage(page, updateHistory = true) {
   pagePanels.forEach((panel) => {
     panel.hidden = panel.dataset.panel !== page;
   });
@@ -60,7 +60,9 @@ function showPage(page) {
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
-  history.replaceState(null, "", page === "node" ? location.pathname : `#${page}`);
+  if (updateHistory) {
+    history.pushState(null, "", page === "node" ? location.pathname : `#${page}`);
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -461,6 +463,13 @@ byId("inspect-form").addEventListener("submit", async (event) => {
 
 window.addEventListener("online", updateConnectionState);
 window.addEventListener("offline", updateConnectionState);
+window.addEventListener("popstate", () => {
+  const page = location.hash.slice(1);
+  showPage(
+    pagePanels.some((panel) => panel.dataset.panel === page) ? page : "node",
+    false,
+  );
+});
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   state.installPrompt = event;
@@ -481,6 +490,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 const initialPage = location.hash.slice(1);
-showPage(pagePanels.some((panel) => panel.dataset.panel === initialPage) ? initialPage : "node");
+showPage(pagePanels.some((panel) => panel.dataset.panel === initialPage) ? initialPage : "node", false);
 renderRelayLists();
 updateConnectionState();
