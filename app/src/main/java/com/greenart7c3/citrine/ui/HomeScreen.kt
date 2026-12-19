@@ -56,9 +56,9 @@ import com.greenart7c3.citrine.service.CustomWebSocketService
 import com.greenart7c3.citrine.service.LocalPreferences
 import com.greenart7c3.citrine.service.RelayAggregator
 import com.greenart7c3.citrine.ui.components.AddressRow
-import com.greenart7c3.citrine.ui.network.SIPNetworkHeader
 import com.greenart7c3.citrine.ui.components.AggregatorStatusCard
 import com.greenart7c3.citrine.ui.components.RelayInfo
+import com.greenart7c3.citrine.ui.network.SIPNetworkHeader
 import com.greenart7c3.citrine.ui.dialogs.DeleteAllDialog
 import com.greenart7c3.citrine.ui.dialogs.ImportEventsDialog
 import com.greenart7c3.citrine.ui.navigation.Route
