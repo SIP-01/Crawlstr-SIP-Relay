@@ -31,7 +31,7 @@ fun SIPNetworkHeader() {
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = "RELAY  ·  CRAWLSTR  ·  INDEXSTR  ·  REPLICATION",
+            text = "RELAY  ·  CRAWLSTR  ·  INDEXSTR  ·  SEARCH  ·  REPLICATION",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
