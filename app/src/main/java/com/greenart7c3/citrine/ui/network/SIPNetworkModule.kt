@@ -39,11 +39,9 @@ enum class SIPNetworkModule(
     ;
 
     companion object {
-        fun forRoute(route: String?): SIPNetworkModule? =
-            values().firstOrNull { it.route == route }
+        fun forRoute(route: String?): SIPNetworkModule? = values().firstOrNull { it.route == route }
     }
 }
 
 /** Only the exact first-party host for a module is allowed to remain in its WebView. */
-fun isTrustedSIPNetworkHost(module: SIPNetworkModule, host: String?): Boolean =
-    host?.equals(module.host, ignoreCase = true) == true
+fun isTrustedSIPNetworkHost(module: SIPNetworkModule, host: String?): Boolean = host?.equals(module.host, ignoreCase = true) == true
