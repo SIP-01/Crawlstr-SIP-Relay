@@ -7,6 +7,7 @@ const DEFAULT_RELAYS = [
 const RELAY_STORAGE_KEY = "sip-network-relays-v1";
 const SEARCH_TIMEOUT_MS = 7000;
 const NIP11_MAX_CHARS = 1024 * 1024;
+const NIP11_TIMEOUT_MS = 8000;
 
 const state = {
   relays: loadRelays(),
@@ -356,29 +357,41 @@ function nip11HttpUrl(value) {
 
 async function inspectNip11(value) {
   const endpoint = nip11HttpUrl(value);
-  const response = await fetch(endpoint, {
-    headers: { Accept: "application/nostr+json" },
-    credentials: "omit",
-    cache: "no-store",
-    redirect: "error",
-  });
-  if (!response.ok) throw new Error(`Relay returned HTTP ${response.status}.`);
-  const body = await response.text();
-  if (body.length > NIP11_MAX_CHARS) throw new Error("NIP-11 document exceeds the 1 MB safety limit.");
-  const info = JSON.parse(body);
-  const nips = Array.isArray(info.supported_nips)
-    ? info.supported_nips.filter((item) => Number.isInteger(item))
-    : [];
-  return {
-    endpoint,
-    name: typeof info.name === "string" ? info.name : "",
-    description: typeof info.description === "string" ? info.description : "",
-    software: typeof info.software === "string" ? info.software : "",
-    version: typeof info.version === "string" ? info.version : "",
-    supportedNips: nips,
-    hasNip50: nips.includes(50) || info.uncaged_index?.nip50 === true,
-    hasSip01: info.uncaged_index?.sip01 === true || Array.isArray(info.uncaged_index?.document_kinds),
-  };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), NIP11_TIMEOUT_MS);
+  try {
+    const response = await fetch(endpoint, {
+      headers: { Accept: "application/nostr+json" },
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Relay returned HTTP ${response.status}.`);
+    const body = await response.text();
+    if (body.length > NIP11_MAX_CHARS) throw new Error("NIP-11 document exceeds the 1 MB safety limit.");
+    const info = JSON.parse(body);
+    const nips = Array.isArray(info.supported_nips)
+      ? info.supported_nips.filter((item) => Number.isInteger(item))
+      : [];
+    return {
+      endpoint,
+      name: typeof info.name === "string" ? info.name : "",
+      description: typeof info.description === "string" ? info.description : "",
+      software: typeof info.software === "string" ? info.software : "",
+      version: typeof info.version === "string" ? info.version : "",
+      supportedNips: nips,
+      hasNip50: nips.includes(50) || info.uncaged_index?.nip50 === true,
+      hasSip01: info.uncaged_index?.sip01 === true || Array.isArray(info.uncaged_index?.document_kinds),
+    };
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new Error("Relay did not return its NIP-11 document within 8 seconds.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function renderInspectInfo(info) {
