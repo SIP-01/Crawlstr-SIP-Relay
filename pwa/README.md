@@ -5,7 +5,7 @@ A static, installable browser companion for the SIP-01 ecosystem.
 ## Features
 
 - Responsive SIP Network shell with offline application-shell caching.
-- Federated kind 39697 search over user-configured Nostr relays using NIP-50.
+- Federated kind 39697 search over user-configured Nostr relays using NIP-50, alongside a direct launch point for 0xSearchstr.
 - Deduplication of observations by SIP-01 addressable document identity.
 - Relay NIP-11 inspector with NIP-50 and SIP-01 capability detection.
 - Launch points for Crawlstr v3 and Indexstr v3.
