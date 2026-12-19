@@ -35,7 +35,7 @@
     </queries>
 
     <application
-        android:name=".Citrine"
+        android:name="com.greenart7c3.citrine.Citrine"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -51,13 +51,13 @@
         android:largeHeap="true"
         tools:targetApi="tiramisu">
         <receiver
-            android:name=".service.ClipboardReceiver"
+            android:name="com.greenart7c3.citrine.service.ClipboardReceiver"
             android:enabled="true"
             android:exported="true">
         </receiver>
 
         <service
-            android:name=".service.WebSocketServerService"
+            android:name="com.greenart7c3.citrine.service.WebSocketServerService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="remoteMessaging">
@@ -73,7 +73,7 @@
         </service>
 
         <receiver
-            android:name=".service.PokeyReceiver"
+            android:name="com.greenart7c3.citrine.service.PokeyReceiver"
             android:exported="true"
             >
             <intent-filter>
@@ -82,7 +82,7 @@
         </receiver>
 
         <receiver
-            android:name=".service.BootBroadcastReceiver"
+            android:name="com.greenart7c3.citrine.service.BootBroadcastReceiver"
             android:enabled="true"
             android:exported="false"
             android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
@@ -96,14 +96,14 @@
         </receiver>
 
         <provider
-            android:name=".provider.CitrineContentProvider"
+            android:name="com.greenart7c3.citrine.provider.CitrineContentProvider"
             android:authorities="${applicationId}.provider"
             android:exported="true"
             android:readPermission="${applicationId}.permission.READ_EVENTS"
             android:writePermission="${applicationId}.permission.WRITE_EVENTS" />
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.greenart7c3.citrine.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.Citrine">
             <intent-filter>
