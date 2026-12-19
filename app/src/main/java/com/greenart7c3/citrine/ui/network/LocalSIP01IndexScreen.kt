@@ -145,6 +145,13 @@ private fun LocalIndexDocumentCard(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 2.dp),
             )
+            Text(
+                text = document.url,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.padding(top = 2.dp),
+            )
             if (!document.description.isNullOrBlank()) {
                 Text(
                     text = document.description,
